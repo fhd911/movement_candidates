@@ -1,0 +1,899 @@
+{% extends "candidates/base.html" %}
+
+{% block title %}قائمة المرشحين{% endblock %}
+
+{% block content %}
+
+<style>
+  .list-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 12px 40px;
+  }
+
+  .page-header-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .page-header-row h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .page-header-row p {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .stats-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .stat-card {
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    margin-top: 3px;
+  }
+
+  .stat-pill-ok {
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+  }
+
+  .stat-pill-warn {
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    color: #92400e;
+  }
+
+  .stat-pill-bad {
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+  }
+
+  /* شريط الفلاتر */
+  .filters-card {
+    border-radius: 16px;
+    padding: 10px 14px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 14px;
+  }
+
+  .filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .filters-row .form-label {
+    font-size: 11px;
+    margin-bottom: 2px;
+    color: #4b5563;
+  }
+
+  .filters-row .form-control,
+  .filters-row .form-select {
+    font-size: 13px;
+  }
+
+  .filter-checkboxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .filter-checkboxes label {
+    cursor: pointer;
+  }
+
+  .filters-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+
+  @media (min-width: 992px) {
+    .filters-actions {
+      justify-content: flex-end;
+    }
+  }
+
+  /* تبويبات الحالات */
+  .status-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .status-tab {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #4b5563;
+    text-decoration: none;
+  }
+
+  .status-tab span {
+    font-weight: 600;
+  }
+
+  .status-tab.active {
+    background: #ecfdf5;
+    border-color: #22c55e;
+    color: #166534;
+  }
+
+  /* بطاقات المرشحين */
+  .candidates-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .candidate-card {
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 2.5fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 992px) {
+    .candidate-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .candidate-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .candidate-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .candidate-index {
+    font-size: 11px;
+    color: #6b7280;
+    min-width: 26px;
+    text-align: center;
+  }
+
+  .candidate-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .candidate-id {
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .candidate-sub-row {
+    font-size: 12px;
+    color: #4b5563;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    border: 1px solid transparent;
+    margin-inline-start: 4px;
+    white-space: nowrap;
+  }
+
+  .chip-stage {
+    background: #eef2ff;
+    border-color: #c7d2fe;
+    color: #3730a3;
+  }
+
+  .chip-status-accepted {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+
+  .chip-status-pending {
+    background: #fef3c7;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+
+  .chip-status-rejected {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
+
+  .chip-verified {
+    background: #ecfeff;
+    border-color: #a5f3fc;
+    color: #155e75;
+  }
+
+  .chip-rules-ok {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+
+  .chip-rules-bad {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
+
+  .chip-rules-unknown {
+    background: #f3f4f6;
+    border-color: #e5e7eb;
+    color: #4b5563;
+  }
+
+  /* شارات البنين/البنات */
+  .chip-gender-m {
+    background: #dbeafe;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+  }
+
+  .chip-gender-f {
+    background: #fce7f3;
+    border-color: #f9a8d4;
+    color: #9d174d;
+  }
+
+  .candidate-matching {
+    font-size: 12px;
+    color: #374151;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .text-muted-small {
+    font-size: 11px;
+    color: #6b7280;
+  }
+
+  .sector-pill-ok {
+    background: #dcfce7;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+  }
+
+  .sector-pill-bad {
+    background: #fee2e2;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+  }
+
+  .service-pill-ok {
+    background: #ecfdf5;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+  }
+
+  .service-pill-bad {
+    background: #fef3c7;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 11px;
+    border: 1px solid #fde68a;
+    color: #92400e;
+  }
+
+  .candidate-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+
+  .candidate-actions .btn {
+    font-size: 12px;
+    border-radius: 999px;
+    padding-inline: 12px;
+  }
+
+  .candidate-actions-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+
+  .candidate-actions-bottom {
+    font-size: 11px;
+    color: #6b7280;
+  }
+
+  /* بطاقات المدارس داخل المرشح */
+  .candidate-schools-row {
+    margin-top: 6px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .school-card {
+    flex: 1 1 0;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .school-card-current {
+    background: #f9fafb;
+  }
+
+  .school-card-target {
+    background: #ecfdf5;
+    border-color: #bbf7d0;
+  }
+
+  .school-card-header {
+    font-size: 11px;
+    color: #6b7280;
+    margin-bottom: 2px;
+  }
+
+  .school-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .school-card-meta {
+    font-size: 11px;
+    color: #6b7280;
+  }
+
+  .school-arrow {
+    align-self: center;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    border: 1px dashed #d1d5db;
+    padding: 4px 8px;
+    font-size: 11px;
+    color: #6b7280;
+    background: #ffffff;
+  }
+
+  @media (max-width: 768px) {
+    .candidate-schools-row {
+      flex-direction: column;
+    }
+    .school-arrow {
+      order: -1;
+      align-self: flex-start;
+    }
+  }
+
+  /* الترقيم */
+  .pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 18px;
+  }
+
+  .pagination .page-link {
+    font-size: 12px;
+  }
+</style>
+
+<div class="list-wrapper">
+
+  <!-- الهيدر -->
+  <div class="page-header-row">
+    <div>
+      <h1>قائمة المرشحين</h1>
+      <p>
+        {% if current_movement %}
+          حركة: {{ current_movement.name }} –
+        {% endif %}
+        يظهر الآن
+        <strong>{{ page_obj.paginator.count }}</strong>
+        مرشح/ـة بعد تطبيق الفلاتر
+        من إجمالي
+        <strong>{{ total_candidates }}</strong>
+        مرشح/ـة في الحركة الحالية.
+        {% if gender == "m" %}
+          (فقط مدارس البنين)
+        {% elif gender == "f" %}
+          (فقط مدارس البنات)
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'candidates:movement_stats' %}?cycle={{ cycle_id }}{% if gender %}&gender={{ gender }}{% endif %}"
+         class="btn btn-outline-light btn-sm">
+        لوحة الإحصاءات المتقدمة
+      </a>
+      <a href="{% url 'candidates:top_schools' %}?cycle={{ cycle_id }}{% if gender %}&gender={{ gender }}{% endif %}"
+         class="btn btn-outline-light btn-sm">
+        أكثر المدارس طلباً
+      </a>
+    </div>
+  </div>
+
+  <!-- بطاقات الإحصاءات السريعة -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">إجمالي المرشحين في الحركة</div>
+      <div class="stat-value">{{ total_candidates }}</div>
+      <div class="stat-pill stat-pill-ok">
+        المعتمَدون: {{ verified_count }}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">حالات الحركة</div>
+      <div class="stat-value">
+        {{ accepted_count }} مقبول / {{ pending_count }} قيد الإجراء
+      </div>
+      <div class="stat-pill stat-pill-bad">
+        مستبعد: {{ rejected_count }}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">مطابقة القطاع</div>
+      <div class="stat-value">{{ mismatch_count }}</div>
+      <div class="stat-pill stat-pill-bad">
+        غير مطابق للقطاع
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">سنوات الخدمة أقل من {{ MIN_SERVICE_YEARS }}</div>
+      <div class="stat-value">{{ under_min_count }}</div>
+      <div class="stat-pill stat-pill-warn">
+        يحتاج مراجعة خدمة
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط الفلاتر -->
+  <form method="get" class="filters-card">
+    <div class="filters-row">
+
+      <!-- الحركة -->
+      <div>
+        <label class="form-label">الحركة</label>
+        <select name="cycle" class="form-select form-select-sm">
+          {% for m in movements %}
+            <option value="{{ m.id }}"
+                    {% if cycle_id == m.id %}selected{% endif %}>
+              {{ m.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- نوع البحث + النص -->
+      <div class="flex-grow-1">
+        <label class="form-label">البحث</label>
+        <div class="d-flex gap-2">
+          <select name="search_type" class="form-select form-select-sm" style="max-width: 140px;">
+            <option value="name" {% if search_type == "name" %}selected{% endif %}>الاسم / الكل</option>
+            <option value="nid" {% if search_type == "nid" %}selected{% endif %}>السجل المدني</option>
+            <option value="school" {% if search_type == "school" %}selected{% endif %}>المدرسة الحالية</option>
+            <option value="job" {% if search_type == "job" %}selected{% endif %}>العمل الحالي</option>
+          </select>
+          <input type="text"
+                 name="q"
+                 value="{{ q }}"
+                 class="form-control form-control-sm"
+                 placeholder="اكتب جزءاً من الاسم أو السجل المدني...">
+        </div>
+      </div>
+
+      <!-- حالة المرشح -->
+      <div>
+        <label class="form-label">حالة الحركة</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">الكل</option>
+          <option value="pending" {% if status == "pending" %}selected{% endif %}>قيد الإجراء</option>
+          <option value="accepted" {% if status == "accepted" %}selected{% endif %}>مقبول</option>
+          <option value="rejected" {% if status == "rejected" %}selected{% endif %}>مستبعد</option>
+        </select>
+      </div>
+
+      <!-- البنين / البنات -->
+      <div>
+        <label class="form-label">المرحلة (بنين/بنات)</label>
+        <select name="gender" class="form-select form-select-sm">
+          <option value="">الكل</option>
+          {% for value, label in gender_choices %}
+            <option value="{{ value }}" {% if gender == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- فلاتر التدقيق -->
+      <div class="flex-grow-1">
+        <label class="form-label">فلاتر التدقيق</label>
+        <div class="filter-checkboxes">
+          <label>
+            <input type="checkbox" name="mismatch" value="1"
+                   {% if mismatch_only %}checked{% endif %}>
+            غير مطابق للقطاع
+          </label>
+
+          <label>
+            <input type="checkbox" name="under_min" value="1"
+                   {% if under_min_only %}checked{% endif %}>
+            أقل من {{ MIN_SERVICE_YEARS }} سنة خدمة
+          </label>
+
+          <label>
+            <input type="checkbox" name="verified" value="1"
+                   {% if verified_only %}checked{% endif %}>
+            المعتمَدون فقط
+          </label>
+        </div>
+      </div>
+
+      <!-- أزرار التنفيذ -->
+      <div class="filters-actions">
+        <button type="submit" class="btn btn-success btn-sm">
+          تطبيق الفلاتر
+        </button>
+
+        {% if q or status or mismatch_only or under_min_only or verified_only or gender %}
+          <a href="{% url 'candidates:list' %}{% if cycle_id %}?cycle={{ cycle_id }}{% endif %}"
+             class="btn btn-outline-secondary btn-sm">
+            مسح الفلاتر
+          </a>
+        {% endif %}
+
+        <a href="{% url 'candidates:export_verified_excel' %}{% if cycle_id %}?cycle={{ cycle_id }}{% endif %}"
+           class="btn btn-outline-primary btn-sm">
+          تصدير المعتمَدين (CSV)
+        </a>
+      </div>
+    </div>
+  </form>
+
+  <!-- تبويبات الحالات -->
+  <div class="status-tabs">
+    <a href="{% url 'candidates:list' %}?cycle={{ cycle_id }}{% if gender %}&gender={{ gender }}{% endif %}"
+       class="status-tab {% if not status and not mismatch_only and not under_min_only and not verified_only %}active{% endif %}">
+      الكل
+    </a>
+
+    <a href="{% url 'candidates:list' %}?cycle={{ cycle_id }}&status=pending{% if gender %}&gender={{ gender }}{% endif %}"
+       class="status-tab {% if status == 'pending' %}active{% endif %}">
+      قيد الإجراء <span>({{ pending_count }})</span>
+    </a>
+
+    <a href="{% url 'candidates:list' %}?cycle={{ cycle_id }}&status=accepted{% if gender %}&gender={{ gender }}{% endif %}"
+       class="status-tab {% if status == 'accepted' %}active{% endif %}">
+      انطبقت الضوابط / مقبول <span>({{ accepted_count }})</span>
+    </a>
+
+    <a href="{% url 'candidates:list' %}?cycle={{ cycle_id }}&status=rejected{% if gender %}&gender={{ gender }}{% endif %}"
+       class="status-tab {% if status == 'rejected' %}active{% endif %}">
+      لم تنطبق / مستبعد <span>({{ rejected_count }})</span>
+    </a>
+
+    <a href="{% url 'candidates:list' %}?cycle={{ cycle_id }}&mismatch=1{% if gender %}&gender={{ gender }}{% endif %}"
+       class="status-tab {% if mismatch_only %}active{% endif %}">
+      غير مطابق للقطاع <span>({{ mismatch_count }})</span>
+    </a>
+
+    <a href="{% url 'candidates:list' %}?cycle={{ cycle_id }}&under_min=1{% if gender %}&gender={{ gender }}{% endif %}"
+       class="status-tab {% if under_min_only %}active{% endif %}">
+      أقل من {{ MIN_SERVICE_YEARS }} خدمة <span>({{ under_min_count }})</span>
+    </a>
+
+    <a href="{% url 'candidates:list' %}?cycle={{ cycle_id }}&verified=1{% if gender %}&gender={{ gender }}{% endif %}"
+       class="status-tab {% if verified_only %}active{% endif %}">
+      المعتمَدون فقط <span>({{ verified_count }})</span>
+    </a>
+  </div>
+
+  <!-- قائمة المرشحين -->
+  <div class="candidates-list">
+    {% if candidates %}
+      {% for candidate in candidates %}
+        <div class="candidate-card">
+
+          <!-- عمود 1: معلومات أساسية + المدارس -->
+          <div class="candidate-main">
+            <div class="candidate-title-row">
+              <div class="candidate-index">
+                {{ forloop.counter0|add:page_start_index|add:1 }}.
+              </div>
+              <div>
+                <div class="candidate-name">{{ candidate.full_name }}</div>
+                <div class="candidate-id">
+                  السجل المدني: {{ candidate.national_id }}
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-1">
+              <span class="chip chip-stage">
+                المرحلة: {{ candidate.get_stage_display|default:candidate.stage }}
+              </span>
+
+              {% if candidate.status == "accepted" %}
+                <span class="chip chip-status-accepted">مقبول</span>
+              {% elif candidate.status == "rejected" %}
+                <span class="chip chip-status-rejected">مستبعد</span>
+              {% else %}
+                <span class="chip chip-status-pending">قيد الإجراء</span>
+              {% endif %}
+
+              {% if candidate.rules_ok %}
+                <span class="chip chip-rules-ok">انطبقت الضوابط</span>
+              {% elif candidate.rules_ok is not None %}
+                <span class="chip chip-rules-bad">لم تنطبق الضوابط</span>
+              {% else %}
+                <span class="chip chip-rules-unknown">لم تُحدَّد الضوابط</span>
+              {% endif %}
+
+              {% if candidate.data_verified %}
+                <span class="chip chip-verified">✅ بيانات معتمدة</span>
+              {% endif %}
+
+              {% if candidate.gender == "m" %}
+                <span class="chip chip-gender-m">بنين</span>
+              {% elif candidate.gender == "f" %}
+                <span class="chip chip-gender-f">بنات</span>
+              {% endif %}
+            </div>
+
+            <div class="candidate-sub-row">
+              {% if candidate.office or candidate.governorate %}
+                <div class="text-muted-small mt-1">
+                  {% if candidate.office %}مكتب: {{ candidate.office }}{% endif %}
+                  {% if candidate.governorate %} – محافظة: {{ candidate.governorate }}{% endif %}
+                </div>
+              {% endif %}
+
+              <div class="candidate-schools-row">
+                <div class="school-card school-card-current">
+                  <div class="school-card-header">المدرسة الحالية</div>
+                  <div class="school-card-name">
+                    {{ candidate.current_school|default:"-" }}
+                  </div>
+                  <div class="school-card-meta">
+                    {% if candidate.noor_sector_norm %}قطاع: {{ candidate.noor_sector_norm }}{% endif %}
+                  </div>
+                </div>
+
+                <div class="school-arrow">
+                  إلى
+                </div>
+
+                <div class="school-card school-card-target">
+                  <div class="school-card-header">المدرسة المطلوبة</div>
+                  <div class="school-card-name">
+                    {{ candidate.requested_school|default:"لم يحدد مدرسة مطلوبة" }}
+                  </div>
+                  <div class="school-card-meta">
+                    {% if candidate.requested_sector_norm %}قطاع: {{ candidate.requested_sector_norm }}{% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- عمود 2: المطابقة والخدمة -->
+          <div class="candidate-matching">
+            <div>
+              <div class="text-muted-small mb-1">مطابقة القطاع</div>
+              {% if candidate.requested_sector_norm and candidate.noor_sector_norm %}
+                {% if candidate.sector_match %}
+                  <span class="sector-pill-ok">
+                    مطابق – (مطلوب: {{ candidate.requested_sector_norm }}
+                    / نور: {{ candidate.noor_sector_norm }})
+                  </span>
+                {% else %}
+                  <span class="sector-pill-bad">
+                    غير مطابق – (مطلوب: {{ candidate.requested_sector_norm }}
+                    / نور: {{ candidate.noor_sector_norm }})
+                  </span>
+                {% endif %}
+              {% else %}
+                <span class="text-muted-small">
+                  لا توجد بيانات كافية عن القطاع
+                </span>
+              {% endif %}
+            </div>
+
+            <div>
+              <div class="text-muted-small mb-1">
+                سنوات الخدمة (من نور)
+              </div>
+              {% if candidate.years_of_service is not None %}
+                {% if candidate.under_min_service %}
+                  <span class="service-pill-bad">
+                    {{ candidate.years_of_service }} سنة – أقل من الحد الأدنى ({{ MIN_SERVICE_YEARS }})
+                  </span>
+                {% else %}
+                  <span class="service-pill-ok">
+                    {{ candidate.years_of_service }} سنة
+                  </span>
+                {% endif %}
+              {% else %}
+                <span class="text-muted-small">
+                  لم يتوفر تاريخ المباشرة في نور
+                </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- عمود 3: الإجراءات -->
+          <div class="candidate-actions">
+            <div class="candidate-actions-top">
+              <!-- تفاصيل -->
+              <a href="{% url 'candidates:detail' candidate.pk %}"
+                 class="btn btn-outline-secondary btn-sm">
+                استمارة المرشح
+              </a>
+
+              <!-- تقرير المطابقة للطباعة -->
+              <a href="{% url 'candidates:candidate_screening_report' candidate.pk %}"
+                 class="btn btn-outline-primary btn-sm">
+                تقرير المطابقة
+              </a>
+
+              <!-- اعتماد / إلغاء اعتماد -->
+              <form method="post"
+                    action="{% url 'candidates:toggle_data_verified' candidate.pk %}">
+                {% csrf_token %}
+                {% if candidate.data_verified %}
+                  <button type="submit"
+                          name="action"
+                          value="unverify"
+                          class="btn btn-light btn-sm">
+                    إلغاء الاعتماد
+                  </button>
+                {% else %}
+                  <button type="submit"
+                          name="action"
+                          value="verify"
+                          class="btn btn-success btn-sm">
+                    اعتماد البيانات
+                  </button>
+                {% endif %}
+              </form>
+            </div>
+
+            <div class="candidate-actions-bottom">
+              آخر تحديث للمرشح قد يكون من شاشة الاستمارة أو من أدوات التدقيق.
+            </div>
+          </div>
+
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="alert alert-info">
+        لا يوجد مرشحون مطابقة للبحث والفلاتر الحالية.
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- الترقيم -->
+  {% if page_obj.has_other_pages %}
+    <div class="pagination-wrapper">
+      <nav>
+        <ul class="pagination pagination-sm">
+          {% if page_obj.has_previous %}
+            <li class="page-item">
+              <a class="page-link"
+                 href="?page={{ page_obj.previous_page_number }}{% if base_query %}&{{ base_query }}{% endif %}">
+                السابق
+              </a>
+            </li>
+          {% else %}
+            <li class="page-item disabled">
+              <span class="page-link">السابق</span>
+            </li>
+          {% endif %}
+
+          <li class="page-item active">
+            <span class="page-link">
+              صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+            </span>
+          </li>
+
+          {% if page_obj.has_next %}
+            <li class="page-item">
+              <a class="page-link"
+                 href="?page={{ page_obj.next_page_number }}{% if base_query %}&{{ base_query }}{% endif %}">
+                التالي
+              </a>
+            </li>
+          {% else %}
+            <li class="page-item disabled">
+              <span class="page-link">التالي</span>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

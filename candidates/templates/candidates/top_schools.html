@@ -1,0 +1,413 @@
+{% extends "candidates/base.html" %}
+
+{% block title %}أكثر المدارس طلباً في الحركة{% endblock %}
+
+{% block content %}
+<style>
+  .page-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 12px 8px 24px;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .small-note {
+    font-size: 11px;
+    color: #6b7280;
+  }
+
+  .filters-card {
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  @media (max-width: 768px) {
+    .filters-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 576px) {
+    .filters-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .cards-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 992px) {
+    .cards-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 576px) {
+    .cards-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .stat-card {
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    padding: 8px 10px;
+  }
+
+  .stat-card-main {
+    background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+    border-color: #bfdbfe;
+  }
+
+  .stat-card-label {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+
+  .stat-card-value {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .stat-card-value a {
+    text-decoration: none;
+  }
+
+  .stat-card-value a:hover {
+    text-decoration: underline;
+  }
+
+  .stat-card-note {
+    font-size: 11px;
+    color: #6b7280;
+    margin-top: 4px;
+  }
+
+  .table-card {
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+
+  .table-card-body {
+    padding: 10px 12px;
+  }
+
+  .schools-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .schools-table th,
+  .schools-table td {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 5px 6px;
+    text-align: right;
+  }
+
+  .schools-table th {
+    background: #f9fafb;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4b5563;
+  }
+
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    color: #374151;
+  }
+
+  @media print {
+    .d-print-none {
+      display: none !important;
+    }
+    .page-wrapper {
+      max-width: 100%;
+      padding: 0;
+    }
+  }
+</style>
+
+<div class="page-wrapper">
+
+  <!-- الهيدر -->
+  <div class="page-header">
+    <div>
+      <div class="page-title">أكثر المدارس طلباً في الحركة</div>
+      <div class="page-subtitle">
+        توضح هذه الشاشة المدارس الأكثر ظهوراً في طلبات المرشحين، مع توزيع الحالات، وإمكانية التصفية حسب الحركة والجنس.
+      </div>
+      <div class="small-note mt-1">
+        {% if current_movement %}
+          الحركة الحالية:
+          <strong>{{ current_movement }}</strong>
+          {% if gender == "m" %}
+            – الجنس: بنين
+          {% elif gender == "f" %}
+            – الجنس: بنات
+          {% else %}
+            – الجنس: الكل
+          {% endif %}
+        {% else %}
+          لا توجد حركة محددة.
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-print-none">
+      <a href="{% url 'candidates:movement_stats' %}" class="btn btn-outline-secondary btn-sm">
+        ◀ لوحة الإحصاءات
+      </a>
+    </div>
+  </div>
+
+  <!-- الفلاتر -->
+  <div class="filters-card d-print-none">
+    <form method="get">
+      <div class="filters-grid">
+        <!-- الحركة -->
+        <div>
+          <label class="form-label mb-1" style="font-size: 12px;">الحركة</label>
+          <select name="cycle" class="form-select form-select-sm">
+            {% for m in movements %}
+              <option value="{{ m.id }}" {% if m.id == cycle_id %}selected{% endif %}>
+                {{ m }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- الجنس -->
+        <div>
+          <label class="form-label mb-1" style="font-size: 12px;">الجنس</label>
+          <select name="gender" class="form-select form-select-sm">
+            <option value="">الكل</option>
+            {% for value, label in gender_choices %}
+              <option value="{{ value }}" {% if gender == value %}selected{% endif %}>
+                {{ label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- زر تطبيق -->
+        <div class="text-start">
+          <button type="submit" class="btn btn-primary btn-sm">
+            🔍 تطبيق الفلاتر
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- الكروت الإحصائية -->
+  <div class="cards-row">
+    <!-- إجمالي المرشحين -->
+    <div class="stat-card stat-card-main">
+      <div class="stat-card-label">إجمالي المرشحين في هذه الحركة (بعد الفلتر)</div>
+      <div class="stat-card-value">
+        {% if total_candidates %}
+          <a href="{% url 'candidates:list' %}?cycle={{ cycle_id }}{% if gender %}&gender={{ gender }}{% endif %}">
+            {{ total_candidates }}
+          </a>
+        {% else %}
+          0
+        {% endif %}
+      </div>
+      <div class="stat-card-note">
+        يشمل جميع المرشحين للحركة المحددة، مع تطبيق فلتر الجنس إن وجد.
+      </div>
+    </div>
+
+    <!-- عدد المدارس -->
+    <div class="stat-card">
+      <div class="stat-card-label">عدد المدارس التي عليها طلبات</div>
+      <div class="stat-card-value">
+        {{ total_schools|default:0 }}
+      </div>
+      <div class="stat-card-note">
+        المدارس التي ظهر اسمها في طلبات المرشحين ضمن الفلتر الحالي.
+      </div>
+    </div>
+
+    <!-- مدارس ذات منافسة عالية -->
+    <div class="stat-card">
+      <div class="stat-card-label">مدارس ذات منافسة عالية</div>
+      <div class="stat-card-value">
+        {{ multi_schools_count|default:0 }}
+      </div>
+      <div class="stat-card-note">
+        مدارس عليها مرشحان فأكثر (منافسة على القيادة).
+      </div>
+    </div>
+
+    <!-- المدرسة الأكثر طلباً -->
+    <div class="stat-card">
+      <div class="stat-card-label">المدرسة الأكثر طلباً</div>
+      <div class="stat-card-value">
+        {% if top_school_name %}
+          {{ top_school_count }} مرشح
+        {% else %}
+          -
+        {% endif %}
+      </div>
+      <div class="stat-card-note">
+        {% if top_school_name %}
+          {{ top_school_name }}
+        {% else %}
+          لا توجد بيانات كافية.
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- الرسم البياني -->
+  <div class="card mb-2">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="small-note">
+          أعلى المدارس طلباً (حتى ١٠٠ مدرسة كحد أقصى للعرض).
+        </div>
+        <span class="tag-chip d-print-none">
+          📊 عرض بياني
+        </span>
+      </div>
+      <canvas id="topSchoolsChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- الجدول -->
+  <div class="table-card">
+    <div class="table-card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div class="small-note">
+          جدول تفصيلي يوضح أعداد المرشحين لكل مدرسة وتوزيع الحالات.
+        </div>
+        <span class="tag-chip d-print-none">
+          🖨️ مناسب للطباعة
+        </span>
+      </div>
+
+      <table class="schools-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>المدرسة</th>
+            <th style="width: 90px;">الإجمالي</th>
+            <th style="width: 90px;">مقبول</th>
+            <th style="width: 90px;">قيد الإجراء</th>
+            <th style="width: 90px;">مستبعد</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if top_schools %}
+            {% for row in top_schools %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ row.requested_school }}</td>
+                <td>{{ row.count }}</td>
+                <td>{{ row.accepted }}</td>
+                <td>{{ row.pending }}</td>
+                <td>{{ row.rejected }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6" class="text-center text-muted">
+                لا توجد بيانات كافية لعرضها ضمن الفلاتر الحالية.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function () {
+  const labels = [
+    {% for row in top_schools %}
+      "{{ row.requested_school|escapejs }}"{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+  const counts = [
+    {% for row in top_schools %}
+      {{ row.count }}{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ];
+
+  const ctx = document.getElementById("topSchoolsChart");
+  if (!ctx) return;
+
+  new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          data: counts
+        }
+      ]
+    },
+    options: {
+      indexAxis: "y",
+      plugins: {
+        legend: { display: false }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { precision: 0 }
+        }
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}

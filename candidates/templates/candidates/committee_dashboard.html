@@ -1,0 +1,347 @@
+{% extends "candidates/base.html" %}
+
+{% block title %}لوحة المدارس والمرشحين{% endblock %}
+
+{% block content %}
+
+<style>
+  .dash-wrapper {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 12px 40px;
+  }
+
+  .page-header-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .page-header-row h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .page-header-row p {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .pill-gender {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    margin-inline-start: 4px;
+  }
+
+  .pill-gender-m {
+    background: #dbeafe;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+  }
+
+  .pill-gender-f {
+    background: #fce7f3;
+    border-color: #f9a8d4;
+    color: #9d174d;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 992px) {
+    .stats-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .stats-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .stat-card {
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: #6b7280;
+    margin-top: 2px;
+  }
+
+  /* الفلاتر */
+  .filters-card {
+    border-radius: 16px;
+    padding: 10px 14px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    margin-bottom: 16px;
+  }
+
+  .filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .filters-row .form-label {
+    font-size: 11px;
+    margin-bottom: 2px;
+    color: #4b5563;
+  }
+
+  .filters-row .form-select {
+    font-size: 13px;
+  }
+
+  .filters-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+
+  .school-groups-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .school-card {
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .school-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .school-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .school-meta {
+    font-size: 11px;
+    color: #6b7280;
+  }
+
+  .school-stats-row {
+    font-size: 12px;
+  }
+
+  .badge {
+    font-size: 11px;
+    border-radius: 999px;
+  }
+</style>
+
+<div class="dash-wrapper">
+
+  <!-- الهيدر -->
+  <div class="page-header-row">
+    <div>
+      <h1>لوحة المدارس والمرشحين</h1>
+      <p>
+        {% if current_movement %}
+          حركة: <strong>{{ current_movement.name }}</strong> – العام {{ current_movement.year }}
+        {% endif %}
+        – عدد المدارس الظاهرة:
+        <strong>{{ total_schools }}</strong> –
+        عدد المرشحين داخل النتائج:
+        <strong>{{ total_candidates }}</strong>
+        {% if gender == "m" %}
+          <span class="pill-gender pill-gender-m">عرض مدارس البنين فقط</span>
+        {% elif gender == "f" %}
+          <span class="pill-gender pill-gender-f">عرض مدارس البنات فقط</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <!-- بطاقات الإحصاءات -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">إجمالي المدارس في النتائج</div>
+      <div class="stat-value">{{ total_schools }}</div>
+      <div class="stat-sub">
+        مدارس فيها مرشحان فأكثر: {{ multi_schools_count }}
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">إجمالي المرشحين داخل النتائج</div>
+      <div class="stat-value">{{ total_candidates }}</div>
+      <div class="stat-sub">
+        الفلاتر المطبّقة (مقبول فقط / مدارس متعددة / بنين/بنات) تؤثر على هذا العدد.
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">توزيع بنين / بنات داخل النتائج الحالية</div>
+      <div class="stat-value">
+        {{ male_count }} بنين – {{ female_count }} بنات
+      </div>
+      <div class="stat-sub">
+        يمكنك حصر العرض على البنين أو البنات فقط من الفلاتر بالأسفل.
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-label">تركيز اللجان</div>
+      <div class="stat-sub">
+        استخدم خيار "المدارس ذات المنافسة" لعرض المدارس التي فيها مرشحان أو أكثر.
+      </div>
+    </div>
+  </div>
+
+  <!-- الفلاتر -->
+  <form method="get" class="filters-card">
+    <div class="filters-row">
+
+      <!-- الحركة -->
+      <div>
+        <label class="form-label">الحركة</label>
+        <select name="cycle" class="form-select form-select-sm">
+          {% for m in movements %}
+            <option value="{{ m.id }}" {% if cycle_id == m.id %}selected{% endif %}>
+              {{ m.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- البنين / البنات -->
+      <div>
+        <label class="form-label">المرحلة (بنين/بنات)</label>
+        <select name="gender" class="form-select form-select-sm">
+          <option value="">الكل</option>
+          {% for value, label in gender_choices %}
+            <option value="{{ value }}" {% if gender == value %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- فقط المقبولين -->
+      <div>
+        <label class="form-label d-block">حالة المرشح</label>
+        <div class="form-check form-check-sm d-flex align-items-center gap-2">
+          <input class="form-check-input" type="checkbox" name="accepted_only" value="1"
+                 id="accepted_only_check"
+                 {% if accepted_only %}checked{% endif %}>
+          <label class="form-check-label" for="accepted_only_check" style="font-size: 12px;">
+            عرض المرشحين المقبولين فقط
+          </label>
+        </div>
+      </div>
+
+      <!-- مدارس فيها أكثر من مرشح -->
+      <div>
+        <label class="form-label d-block">نسبة المنافسة</label>
+        <div class="form-check form-check-sm d-flex align-items-center gap-2">
+          <input class="form-check-input" type="checkbox" name="multi_only" value="1"
+                 id="multi_only_check"
+                 {% if multi_only %}checked{% endif %}>
+          <label class="form-check-label" for="multi_only_check" style="font-size: 12px;">
+            عرض المدارس ذات المنافسة (مرشحان فأكثر)
+          </label>
+        </div>
+      </div>
+
+      <!-- أزرار -->
+      <div class="filters-actions">
+        <button type="submit" class="btn btn-success btn-sm">
+          تطبيق الفلاتر
+        </button>
+
+        {% if accepted_only or multi_only or gender %}
+          <a href="{% url 'candidates:committee_dashboard' %}?cycle={{ cycle_id }}"
+             class="btn btn-outline-secondary btn-sm">
+            مسح الفلاتر
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  <!-- قائمة المدارس -->
+  <div class="school-groups-wrapper">
+    {% if school_groups %}
+      {% for row in school_groups %}
+        <div class="school-card">
+          <div>
+            <div class="school-title">
+              {{ row.requested_school }}
+            </div>
+            <div class="school-meta">
+              مكتب: {{ row.office|default:"-" }}
+              {% if row.governorate %}
+                – محافظة: {{ row.governorate }}
+              {% endif %}
+            </div>
+          </div>
+          <div class="school-stats-row">
+            <div class="mb-1">
+              <span class="badge bg-secondary">إجمالي المرشحين: {{ row.total }}</span>
+            </div>
+            <div class="mb-1">
+              <span class="badge bg-success-subtle text-success">مقبول: {{ row.accepted }}</span>
+              <span class="badge bg-warning-subtle text-warning-emphasis">قيد الإجراء: {{ row.pending }}</span>
+              <span class="badge bg-danger-subtle text-danger">مستبعد: {{ row.rejected }}</span>
+            </div>
+            <div>
+              <span class="badge bg-info-subtle text-info">معتمد: {{ row.verified }}</span>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="alert alert-info mb-0">
+        لا توجد مدارس مطابقة للفلاتر الحالية.
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

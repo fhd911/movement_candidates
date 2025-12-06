@@ -1,0 +1,287 @@
+{% extends "candidates/base.html" %}
+
+{% block title %}مرشحو لجان المطابقة الخاصة بي{% endblock %}
+
+{% block content %}
+<style>
+  .page-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 8px 24px;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .stats-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 576px) {
+    .stats-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .stat-card {
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    padding: 8px 10px;
+    background: #f9fafb;
+  }
+
+  .stat-card-main {
+    background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+    border-color: #bfdbfe;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .stat-value {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .filters-card {
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    padding: 8px 10px;
+    background: #ffffff;
+    margin-bottom: 10px;
+  }
+
+  .candidates-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .candidates-table th,
+  .candidates-table td {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 5px 6px;
+    text-align: right;
+  }
+
+  .candidates-table th {
+    background: #f9fafb;
+    font-size: 12px;
+    font-weight: 600;
+    color: #4b5563;
+  }
+
+  .small-note {
+    font-size: 11px;
+    color: #6b7280;
+  }
+</style>
+
+<div class="page-wrapper">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">مرشحو لجان المطابقة الخاصة بي</div>
+      <div class="page-subtitle">
+        تعرض هذه الشاشة المرشحين المحوَّلين إلى اللجان التي أنت عضو فيها فقط.
+      </div>
+      <div class="small-note mt-1">
+        {% if current_movement %}
+          الحركة الحالية: <strong>{{ current_movement }}</strong>
+        {% else %}
+          لا توجد حركة محددة.
+        {% endif %}
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'candidates:list' %}" class="btn btn-outline-secondary btn-sm">
+        ◀ قائمة المرشحين
+      </a>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card stat-card-main">
+      <div class="stat-label">إجمالي المرشحين في لجاني</div>
+      <div class="stat-value">{{ total_candidates }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">مرشحون معتمدو البيانات</div>
+      <div class="stat-value">{{ verified_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">مرشحون لم تُحدد حالة الضوابط لهم</div>
+      <div class="stat-value">{{ rules_unknown_count }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">مرشحون لدخول الاختبار</div>
+      <div class="stat-value">{{ eligible_count }}</div>
+    </div>
+  </div>
+
+  <!-- فلاتر -->
+  <div class="filters-card">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label mb-1" style="font-size: 12px;">بحث بالاسم أو السجل المدني أو المدرسة</label>
+        <input type="text" name="q" class="form-control form-control-sm"
+               value="{{ q }}" placeholder="اكتب جزءاً من الاسم أو السجل المدني">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label mb-1" style="font-size: 12px;">حالة المرشح</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">الكل</option>
+          <option value="pending" {% if status_filter == "pending" %}selected{% endif %}>قيد الإجراء</option>
+          <option value="accepted" {% if status_filter == "accepted" %}selected{% endif %}>مقبول</option>
+          <option value="rejected" {% if status_filter == "rejected" %}selected{% endif %}>مستبعد</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label mb-1" style="font-size: 12px;">اعتماد البيانات</label>
+        <select name="verified" class="form-select form-select-sm">
+          <option value="">الكل</option>
+          <option value="1" {% if verified_filter == "1" %}selected{% endif %}>المعتمد فقط</option>
+          <option value="0" {% if verified_filter == "0" %}selected{% endif %}>غير المعتمد فقط</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label mb-1" style="font-size: 12px;">حالة الضوابط</label>
+        <select name="rules" class="form-select form-select-sm">
+          <option value="">الكل</option>
+          <option value="ok" {% if rules_filter == "ok" %}selected{% endif %}>انطبقت الضوابط</option>
+          <option value="not_ok" {% if rules_filter == "not_ok" %}selected{% endif %}>لم تنطبق الضوابط</option>
+          <option value="unknown" {% if rules_filter == "unknown" %}selected{% endif %}>غير محددة</option>
+        </select>
+      </div>
+      <div class="col-12 text-start mt-1">
+        <button type="submit" class="btn btn-primary btn-sm">🔍 تطبيق</button>
+        <a href="{% url 'candidates:my_screening_candidates' %}" class="btn btn-outline-secondary btn-sm">🔄 إعادة</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- جدول المرشحين -->
+  <div class="card">
+    <div class="card-body p-2">
+      <table class="candidates-table">
+        <thead>
+          <tr>
+            <th style="width: 40px;">#</th>
+            <th>الاسم</th>
+            <th style="width: 110px;">السجل المدني</th>
+            <th style="width: 140px;">المدرسة المرشح لها</th>
+            <th style="width: 130px;">اللجنة</th>
+            <th style="width: 90px;">الحالة</th>
+            <th style="width: 90px;">الضوابط</th>
+            <th style="width: 90px;">اعتماد البيانات</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if candidates %}
+            {% for c in candidates %}
+              <tr>
+                <td>{{ forloop.counter0|add:page_start_index|add:1 }}</td>
+                <td>
+                  <a href="{% url 'candidates:detail' c.pk %}">
+                    {{ c.full_name }}
+                  </a>
+                </td>
+                <td>{{ c.national_id }}</td>
+                <td>{{ c.requested_school|default:"-" }}</td>
+                <td>
+                  {% if c.screening_result and c.screening_result.committee %}
+                    {{ c.screening_result.committee.name }}
+                  {% else %}
+                    <span class="small-note text-muted">غير محدد</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if c.status == "accepted" %}
+                    <span class="badge bg-success-subtle text-success">مقبول</span>
+                  {% elif c.status == "rejected" %}
+                    <span class="badge bg-danger-subtle text-danger">مستبعد</span>
+                  {% else %}
+                    <span class="badge bg-warning-subtle text-warning">قيد الإجراء</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if c.rules_ok %}
+                    <span class="badge bg-success-subtle text-success">انطبقت</span>
+                  {% elif c.rules_ok is not None and not c.rules_ok %}
+                    <span class="badge bg-danger-subtle text-danger">لم تنطبق</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-muted">غير محددة</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if c.data_verified %}
+                    <span class="badge bg-success-subtle text-success">معتمد</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-muted">غير معتمد</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center text-muted">
+                لا توجد بيانات لعرضها.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+
+      {% if page_obj.has_other_pages %}
+        <nav class="mt-2">
+          <ul class="pagination pagination-sm justify-content-center">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ base_query }}">السابق</a>
+              </li>
+            {% endif %}
+            <li class="page-item disabled">
+              <span class="page-link">
+                صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+              </span>
+            </li>
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ base_query }}">التالي</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

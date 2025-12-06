@@ -1,0 +1,355 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>{% block title %}منصة حركة الإدارة المدرسية{% endblock %}</title>
+
+  <!-- خط كايرو للواجهة العربية -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap RTL -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+
+  <style>
+    :root {
+      --brand-green-d: #065f46;
+      --brand-green:   #047857;
+      --brand-green-l: #10b981;
+      --brand-sky-bg:  #e0f2fe;
+      --brand-border:  #cbd5e1;
+      --brand-text:    #0f172a;
+    }
+
+    body {
+      font-family: "Cairo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #dbeafe 0, #e0f2fe 35%, #f9fafb 100%);
+      color: var(--brand-text);
+    }
+
+    /* الهيدر العلوي */
+    .app-shell-header {
+      background: linear-gradient(135deg, var(--brand-green-d), var(--brand-green));
+      color: #ecfdf5;
+      padding: 8px 18px 6px;
+      box-shadow:
+        0 8px 24px rgba(15, 23, 42, 0.35),
+        0 0 0 1px rgba(15, 23, 42, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .app-brand {
+      font-weight: 700;
+      font-size: 19px;
+      text-decoration: none;
+      color: #fefce8;
+      letter-spacing: 0.02em;
+    }
+
+    .app-brand:hover {
+      color: #fbbf24;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: #bbf7d0;
+    }
+
+    .badge-secret {
+      background: rgba(248, 250, 252, 0.96);
+      color: #b91c1c;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 11px;
+      border: 1px solid #fecaca;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* أزرار شريط الهيدر (تسجيل الخروج / الدخول) */
+    .header-btn {
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 13px;
+      border-width: 1px;
+    }
+
+    .header-btn-logout {
+      color: #ecfdf5;
+      border-color: #bbf7d0;
+      background: transparent;
+    }
+
+    .header-btn-logout:hover {
+      background: #ecfdf5;
+      color: var(--brand-green-d);
+    }
+
+    .header-btn-login {
+      color: var(--brand-green-d);
+      background: #ecfdf5;
+      border-color: #ecfdf5;
+    }
+
+    .header-btn-login:hover {
+      background: #fefce8;
+      color: #b45309;
+    }
+
+    /* شريط التبويبات تحت الهيدر مباشرة */
+    .app-shell-nav {
+      margin-top: 6px;
+      padding: 4px 0 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .nav-link-shell {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      text-decoration: none;
+      color: #d1fae5;
+      transition:
+        background 0.15s ease,
+        color 0.15s ease,
+        transform 0.08s ease,
+        box-shadow 0.15s ease;
+    }
+
+    .nav-link-shell:hover {
+      background: rgba(15, 23, 42, 0.28);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+    }
+
+    .nav-link-shell.active {
+      background: #ecfdf5;
+      color: var(--brand-green-d);
+      box-shadow:
+        0 2px 6px rgba(15, 23, 42, 0.35),
+        0 0 0 1px rgba(16, 185, 129, 0.25);
+    }
+
+    /* منطقة المحتوى الرئيسية */
+    .app-shell-main {
+      min-height: calc(100vh - 90px);
+      padding: 18px 0 32px;
+    }
+
+    .page-card {
+      border-radius: 22px;
+      background: #f9fafb;
+      box-shadow:
+        0 18px 42px rgba(15, 23, 42, 0.16),
+        0 0 0 1px rgba(148, 163, 184, 0.3);
+      padding: 20px 20px 26px;
+    }
+
+    /* توحيد ألوان الأزرار في المنصّة */
+    .btn-primary {
+      background: var(--brand-green);
+      border-color: var(--brand-green);
+      font-weight: 600;
+      border-radius: 12px;
+      min-width: 96px;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-green-d);
+      border-color: var(--brand-green-d);
+    }
+
+    .btn-outline-secondary {
+      border-radius: 12px;
+      border-color: var(--brand-border);
+      color: #334155;
+      font-weight: 500;
+      background: #ffffff;
+    }
+
+    .btn-outline-secondary:hover {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-outline-success {
+      border-radius: 14px;
+      border-color: var(--brand-green);
+      color: var(--brand-green-d);
+      background: #ecfdf5;
+      font-weight: 600;
+      padding: 6px 12px;
+      font-size: 13px;
+      line-height: 1.25;
+      white-space: normal;
+    }
+
+    .btn-outline-success:hover {
+      background: #d1fae5;
+      color: var(--brand-green-d);
+      border-color: var(--brand-green-d);
+    }
+
+    /* حجم موحّد لأزرار النموذج الصغير (بحث / تفريغ / تصدير) */
+    .btn-form-sm {
+      font-size: 13px;
+      padding: 6px 16px;
+      border-radius: 12px;
+    }
+
+    /* تنسيق رسائل التنبيه كتَوست في أسفل الصفحة */
+    .flash-messages {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;       /* في الأسفل يسار (مناسب للواجهة العربية) */
+      z-index: 60;
+      max-width: 360px;
+    }
+
+    .flash-messages .alert {
+      border-radius: 14px;
+      font-size: 13px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .alert-success {
+      border-color: #bbf7d0;
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .alert-danger,
+    .alert-error {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+
+    /* جداول المنصّة (تناسق عام) */
+    table.table {
+      font-size: 13px;
+    }
+
+    table.table thead {
+      background: #e5f3ff;
+    }
+
+    table.table thead th {
+      border-bottom-width: 0;
+      color: #0f172a;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    table.table tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+
+    table.table tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    .table td,
+    .table th {
+      vertical-align: middle;
+    }
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- الهيدر -->
+  <header class="app-shell-header">
+    <div class="container-fluid d-flex justify-content-between align-items-center gap-3">
+      <div class="d-flex flex-column">
+        <a href="{% url 'candidates:list' %}" class="app-brand">
+          منصة حركة الإدارة المدرسية
+        </a>
+        <span class="app-subtitle">
+          متابعة مرشحي الإدارة المدرسية وأدوات المطابقة والتدقيق
+        </span>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge-secret">بيانات سرّية</span>
+
+        {% if user.is_authenticated %}
+          <span class="small text-light">
+            مرحباً، {{ user.get_full_name|default:user.username }}
+          </span>
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn header-btn header-btn-logout">
+              تسجيل الخروج
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn header-btn header-btn-login">
+            تسجيل الدخول
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- التبويبات -->
+    <nav class="app-shell-nav">
+      <div class="container-fluid d-flex flex-wrap gap-2 justify-content-end">
+        <a href="{% url 'candidates:list' %}"
+           class="nav-link-shell {% if request.resolver_match.url_name == 'list' %}active{% endif %}">
+          دليل المرشحين
+        </a>
+
+        <a href="{% url 'candidates:movement_stats' %}"
+           class="nav-link-shell {% if request.resolver_match.url_name == 'movement_stats' %}active{% endif %}">
+          لوحة الإحصاءات
+        </a>
+
+        <!-- تبويب لجان المطابقة -->
+        <a href="{% url 'candidates:committee_assignment' %}"
+           class="nav-link-shell {% if request.resolver_match.url_name == 'committee_assignment' %}active{% endif %}">
+          لجان المطابقة
+        </a>
+
+        <a href="{% url 'candidates:top_schools' %}"
+           class="nav-link-shell {% if request.resolver_match.url_name == 'top_schools' %}active{% endif %}">
+          أكثر المدارس طلباً
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- المحتوى -->
+  <main class="app-shell-main">
+    <div class="container-lg">
+      <div class="page-card">
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </main>
+
+  <!-- رسائل النظام (تَوست في الأسفل) -->
+  {% if messages %}
+    <div class="flash-messages">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

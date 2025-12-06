@@ -1,0 +1,346 @@
+{% extends "candidates/base.html" %}
+
+{% block title %}تقرير مطابقة المرشح{% endblock %}
+
+{% block content %}
+
+<style>
+  .report-wrapper {
+    max-width: 900px;
+    margin: 24px auto 40px;
+    padding: 0 12px 40px;
+  }
+
+  .report-card {
+    background: #ffffff;
+    border-radius: 22px;
+    box-shadow: 0 18px 45px rgba(15, 118, 110, 0.12);
+    padding: 28px 32px 32px;
+    border: 1px solid #e5e7eb;
+    position: relative;
+  }
+
+  .report-header {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .report-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #022c22;
+  }
+
+  .report-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 2px;
+  }
+
+  .report-badge-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .badge-pill {
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    border: 1px solid #d1fae5;
+    background: linear-gradient(135deg, #ecfdf5, #ffffff);
+    color: #047857;
+  }
+
+  .badge-pill.badge-danger {
+    border-color: #fecaca;
+    background: linear-gradient(135deg, #fef2f2, #ffffff);
+    color: #b91c1c;
+  }
+
+  .badge-pill.badge-muted {
+    border-color: #e5e7eb;
+    background: #f9fafb;
+    color: #4b5563;
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-top: 10px;
+    margin-bottom: 8px;
+  }
+
+  .small-note {
+    font-size: 11px;
+    color: #6b7280;
+  }
+
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+
+  .info-table th,
+  .info-table td {
+    border: 1px solid #e5e7eb;
+    padding: 6px 10px;
+  }
+
+  .info-table th {
+    background: #f9fafb;
+    font-weight: 600;
+    width: 32%;
+    white-space: nowrap;
+  }
+
+  .info-table td {
+    background: #ffffff;
+  }
+
+  .status-ok {
+    color: #047857;
+    font-weight: 600;
+  }
+
+  .status-bad {
+    color: #b91c1c;
+    font-weight: 600;
+  }
+
+  .signatures-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 36px;
+    font-size: 12px;
+  }
+
+  .signature-box {
+    flex: 1;
+  }
+
+  .signature-label {
+    margin-bottom: 28px;
+  }
+
+  .signature-line {
+    border-bottom: 1px dotted #9ca3af;
+    height: 14px;
+  }
+
+  .report-actions {
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .btn-print {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 999px;
+    border: 1px solid #059669;
+    color: #065f46;
+    background: #ecfdf5;
+    cursor: pointer;
+  }
+
+  .btn-print:hover {
+    background: #d1fae5;
+  }
+
+  /* ======================
+     تنسيق الطباعة
+     ====================== */
+  @media print {
+    body {
+      background: #ffffff !important;
+    }
+
+    /* أخفِ كل عناصر الصفحة */
+    body * {
+      visibility: hidden;
+    }
+
+    /* أظهر فقط بطاقة التقرير ومحتوياتها */
+    .report-wrapper,
+    .report-wrapper * {
+      visibility: visible;
+    }
+
+    /* لا تظهر أزرار الطباعة وأي عناصر لها d-print-none */
+    .report-actions,
+    .d-print-none {
+      display: none !important;
+      visibility: hidden !important;
+    }
+
+    /* اجعل التقرير يملأ صفحة الطباعة */
+    .report-wrapper {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+
+    .report-card {
+      position: absolute;
+      inset: 0; /* top/right/bottom/left = 0 */
+      box-shadow: none;
+      border-radius: 0;
+      border: none;
+      padding: 16mm 12mm 18mm;
+    }
+  }
+</style>
+
+<div class="report-wrapper">
+
+  <!-- زر طباعة أعلى التقرير -->
+  <div class="report-actions d-print-none">
+    <button type="button" class="btn-print" onclick="window.print()">
+      🖨 طباعة التقرير
+    </button>
+  </div>
+
+  <div class="report-card">
+
+    <!-- الهيدر -->
+    <div class="report-header">
+      <div class="report-subtitle">منصة حركة الإدارة المدرسية</div>
+      <div class="report-title">{{ candidate.full_name }}</div>
+      <div class="report-subtitle">
+        السجل المدني: {{ candidate.national_id }}
+        {% if candidate.employee_number %}
+          – رقم الوظيفة: {{ candidate.employee_number }}
+        {% endif %}
+      </div>
+
+      <div class="report-badge-row">
+        {% if candidate.get_status_display %}
+          <span class="badge-pill">
+            الحالة: {{ candidate.get_status_display }}
+          </span>
+        {% endif %}
+        {% if candidate.stage %}
+          <span class="badge-pill badge-muted">
+            مرحلة الترشيح: {{ candidate.stage }}
+          </span>
+        {% endif %}
+        {% if same_school_count > 0 %}
+          <span class="badge-pill badge-muted">
+            عدد المتقدمين على نفس المدرسة: {{ same_school_count }}
+          </span>
+        {% endif %}
+        {% if screening and screening.committee %}
+          <span class="badge-pill badge-muted">
+            لجنة المطابقة: {{ screening.committee.name }}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- أولاً: بيانات الخدمة والضوابط -->
+    <div>
+      <div class="section-title">أولاً: بيانات الخدمة والضوابط</div>
+
+      <table class="info-table">
+        <tr>
+          <th>سنوات الخدمة (من نور)</th>
+          <td>
+            {% if years_of_service is not None %}
+              {{ years_of_service }} سنة
+              {% if under_min_service %}
+                <span class="status-bad">
+                  – أقل من الحد الأدنى ({{ MIN_SERVICE_YEARS }} سنوات)
+                </span>
+              {% else %}
+                <span class="status-ok">
+                  – يحقق الحد الأدنى المطلوب
+                </span>
+              {% endif %}
+            {% else %}
+              <span class="text-muted">لم يتم احتساب سنوات الخدمة</span>
+            {% endif %}
+          </td>
+        </tr>
+
+        <tr>
+          <th>قطاع نور</th>
+          <td>{{ candidate.noor_sector|default:"-" }}</td>
+        </tr>
+
+        <tr>
+          <th>القطاع المطلوب</th>
+          <td>{{ requested_sector_norm|default:candidate.requested_school }}</td>
+        </tr>
+
+        <tr>
+          <th>مطابقة القطاعين</th>
+          <td>
+            {% if requested_sector_norm and noor_sector_norm %}
+              {% if sector_mismatch %}
+                <span class="status-bad">لا يوجد تطابق بين قطاع نور والقطاع المطلوب</span>
+              {% else %}
+                <span class="status-ok">توجد مطابقة بين قطاع نور والقطاع المطلوب</span>
+              {% endif %}
+            {% else %}
+              <span class="text-muted">بيانات القطاع غير مكتملة</span>
+            {% endif %}
+          </td>
+        </tr>
+
+        <tr>
+          <th>حالة الضوابط</th>
+          <td>
+            {% if candidate.rules_ok is True %}
+              <span class="status-ok">انطبقت الضوابط على المرشح</span>
+            {% elif candidate.rules_ok is False %}
+              <span class="status-bad">لم تنطبق الضوابط على المرشح</span>
+              {% if candidate.rules_fail_reason %}
+                – السبب:
+                {{ candidate.get_rules_fail_reason_display|default:candidate.rules_fail_reason }}
+              {% endif %}
+            {% else %}
+              <span class="text-muted">لم يتم تحديد حالة الضوابط بعد</span>
+            {% endif %}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- ثانياً: قرار لجنة المطابقة -->
+    <div style="margin-top: 16px;">
+      <div class="section-title">ثانياً: قرار لجنة المطابقة</div>
+      <p class="small-note">
+        يدوَّن هنا قرار اللجنة النهائي حول قبول/استبعاد المرشح من الحركة بناءً على ما سبق من بيانات وضوابط.
+      </p>
+
+      <div style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 10px 12px; min-height: 70px; margin-top: 6px;">
+        <!-- مساحة فارغة تُكتب فيها الملاحظات يدوياً بعد الطباعة -->
+      </div>
+    </div>
+
+    <!-- تواقيع اللجنة -->
+    <div class="signatures-row">
+      <div class="signature-box">
+        <div class="signature-label">توقيع رئيس لجنة المطابقة</div>
+        <div class="signature-line"></div>
+      </div>
+      <div class="signature-box">
+        <div class="signature-label">توقيع عضو اللجنة</div>
+        <div class="signature-line"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

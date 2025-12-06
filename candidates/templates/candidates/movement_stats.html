@@ -1,0 +1,608 @@
+{% extends "candidates/base.html" %}
+
+{% block title %}لوحة إحصاءات حركة الإدارة المدرسية{% endblock %}
+
+{% block extra_head %}
+<style>
+  .movement-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .movement-header-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .movement-header-subtitle {
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+
+  .cycle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+    border: 1px solid #bbf7d0;
+    font-size: 0.78rem;
+    color: #065f46;
+    margin-top: 0.4rem;
+  }
+
+  .cycle-pill span {
+    font-weight: 600;
+  }
+
+  .movement-actions .btn {
+    border-radius: 999px;
+    font-size: 0.84rem;
+    padding-inline: 0.9rem;
+  }
+
+  .btn-soft-light {
+    background: #ffffff;
+    border-color: #d1d5db;
+    color: #374151;
+  }
+
+  .btn-soft-light:hover {
+    background: #f3f4f6;
+    color: #111827;
+  }
+
+  .btn-soft-primary {
+    background: linear-gradient(135deg, #047857, #059669);
+    border-color: #10b981;
+    color: #ecfdf5;
+  }
+
+  .btn-soft-primary:hover {
+    background: linear-gradient(135deg, #065f46, #047857);
+    border-color: #22c55e;
+    color: #ecfdf5;
+  }
+
+  /* بطاقات المؤشرات الأساسية */
+  .kpi-card {
+    border-radius: 1.1rem;
+    border: 1px solid #e5e7eb;
+    background: linear-gradient(135deg, #f9fafb, #edf2ff);
+    padding: 0.9rem 1rem;
+    height: 100%;
+  }
+
+  .kpi-label {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 0.15rem;
+  }
+
+  .kpi-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .kpi-sub {
+    font-size: 0.75rem;
+    color: #94a3b8;
+  }
+
+  .kpi-icon-circle {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    background: #ecfdf5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #047857;
+    font-size: 0.95rem;
+  }
+
+  .kpi-progress {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background-color: #e5e7eb;
+    overflow: hidden;
+    margin-top: 0.4rem;
+  }
+
+  .kpi-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+  }
+
+  /* قسم الضوابط */
+  .rules-panel {
+    border-radius: 1.1rem;
+    border: 1px solid #fee2e2;
+    background: #fef2f2;
+    padding: 0.9rem 1rem 0.8rem;
+    margin-top: 0.75rem;
+  }
+
+  .rules-header-title {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #991b1b;
+  }
+
+  .rules-header-sub {
+    font-size: 0.8rem;
+    color: #b91c1c;
+  }
+
+  .badge-soft-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: #fef9c3;
+    font-size: 0.75rem;
+    color: #b45309;
+    border: 1px solid #facc15;
+    white-space: nowrap;
+  }
+
+  .rule-card {
+    border-radius: 0.9rem;
+    border: 1px solid #fecaca;
+    background: #fff7f7;
+    padding: 0.6rem 0.7rem;
+    height: 100%;
+  }
+
+  .rule-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #991b1b;
+  }
+
+  .rule-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #b91c1c;
+  }
+
+  .rule-note {
+    font-size: 0.75rem;
+    color: #7f1d1d;
+  }
+
+  .rule-link {
+    font-size: 0.75rem;
+    color: #0369a1;
+    text-decoration: none;
+  }
+
+  .rule-link:hover {
+    text-decoration: underline;
+  }
+
+  /* جدول القطاعات */
+  .table-smaller th,
+  .table-smaller td {
+    font-size: 0.78rem;
+  }
+
+  .sector-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.75rem;
+  }
+
+  .bar-track {
+    width: 90px;
+    height: 5px;
+    border-radius: 999px;
+    background-color: #e5e7eb;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+  }
+
+  /* ملخص الدورة */
+  .summary-card {
+    border-radius: 1.1rem;
+    border: 1px solid #cbd5e1;
+    background: radial-gradient(circle at top, #ecfdf5 0, #ffffff 55%);
+    padding: 0.9rem 0.95rem;
+    height: 100%;
+  }
+
+  .summary-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.4rem 0 0;
+  }
+
+  .summary-item {
+    display: flex;
+    gap: 0.55rem;
+    font-size: 0.8rem;
+    color: #374151;
+    margin-bottom: 0.4rem;
+  }
+
+  .summary-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    margin-top: 0.3rem;
+  }
+
+  .summary-dot.ok    { background: #22c55e; }
+  .summary-dot.warn  { background: #f59e0b; }
+  .summary-dot.dang  { background: #ef4444; }
+
+  .summary-label {
+    font-weight: 600;
+    margin-left: 0.15rem;
+  }
+
+  .mini-progress-label {
+    font-size: 0.78rem;
+    color: #4b5563;
+  }
+
+  .mini-progress-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background-color: #e5e7eb;
+    overflow: hidden;
+    margin-top: 0.1rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .mini-progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+  }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+
+
+<div class="movement-header">
+  <div>
+    <div class="movement-header-title">
+      لوحة إحصاءات حركة الإدارة المدرسية
+    </div>
+    <div class="movement-header-subtitle">
+      نظرة شاملة على المرشحين في الدورة الحالية، ومدى الالتزام بالضوابط، وتوزيعهم على القطاعات.
+    </div>
+
+    {% if cycle %}
+      <div class="cycle-pill mt-1">
+        <span>دورة الحركة:</span>
+        <span>{{ cycle.name|default:cycle.id }}</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="movement-actions d-flex flex-wrap gap-2 align-items-center">
+    <a href="{% url 'candidates:list' %}" class="btn btn-soft-light btn-sm">
+      <i class="fa fa-users ms-1"></i>
+      قائمة المرشحين
+    </a>
+    <a href="{% url 'candidates:movement_stats_export' %}"
+   class="btn btn-soft-light btn-sm">
+  <i class="fa fa-file-excel ms-1"></i>
+  تصدير الإحصاءات
+  </a>
+
+    <button type="button"
+            class="btn btn-soft-primary btn-sm"
+            onclick="window.print()">
+      <i class="fa fa-print ms-1"></i>
+      طباعة ملخص الحركة
+    </button>
+  </div>
+</div>
+
+<hr class="mt-0 mb-3">
+
+{# البطاقات العلوية للمؤشرات الأساسية #}
+<div class="row g-3 mb-3">
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <div class="kpi-label">إجمالي المرشحين في الدورة</div>
+        <div class="kpi-icon-circle">
+          <i class="fa fa-users"></i>
+        </div>
+      </div>
+      <div class="kpi-value">{{ total_candidates|default:0 }}</div>
+      <div class="kpi-sub">
+        جميع الحالات (مستوفين / مستبعدين / تحت الإجراء)
+      </div>
+      <div class="kpi-progress">
+        <div class="kpi-progress-fill" style="width: 100%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <div class="kpi-label">مرشحون مستوفون للضوابط</div>
+        <div class="kpi-icon-circle">
+          <i class="fa fa-check-circle"></i>
+        </div>
+      </div>
+      <div class="kpi-value">{{ eligible_count|default:0 }}</div>
+      <div class="kpi-sub">
+        يقبلون مبدئياً حسب الضوابط المعتمدة
+      </div>
+      <div class="kpi-progress">
+        <div class="kpi-progress-fill"
+             style="width: {{ eligible_percent|default:0 }}%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <div class="kpi-label">حالات مستبعدة</div>
+        <div class="kpi-icon-circle">
+          <i class="fa fa-ban"></i>
+        </div>
+      </div>
+      <div class="kpi-value">{{ ineligible_count|default:0 }}</div>
+      <div class="kpi-sub">
+        تم استبعادهم بسبب مخالفة ضابط أو أكثر
+      </div>
+      <div class="kpi-progress">
+        <div class="kpi-progress-fill"
+             style="width: {{ ineligible_percent|default:0 }}%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-sm-6 col-lg-3">
+    <div class="kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <div class="kpi-label">حالات تحت الإجراء</div>
+        <div class="kpi-icon-circle">
+          <i class="fa fa-hourglass-half"></i>
+        </div>
+      </div>
+      <div class="kpi-value">{{ pending_count|default:0 }}</div>
+      <div class="kpi-sub">
+        لم تُستكمل لهم نتيجة لجنة أو قرار نهائي بعد
+      </div>
+      <div class="kpi-progress">
+        <div class="kpi-progress-fill"
+             style="width: {{ pending_percent|default:0 }}%;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# قسم الضوابط #}
+<div class="rules-panel mb-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <div>
+      <div class="rules-header-title">حالات مخالفة للضوابط المعتمدة</div>
+      <div class="rules-header-sub">
+        نظرة مركّزة على أهم الضوابط (سنوات الخدمة، الأداء، المستندات، وغيرها).
+      </div>
+    </div>
+    <div class="badge-soft-flag">
+      <i class="fa fa-flag"></i>
+      حالات تحتاج مراجعة
+    </div>
+  </div>
+
+  <div class="row g-2">
+    <div class="col-12 col-md-4">
+      <div class="rule-card">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="rule-title">سنوات الخدمة أقل من {{ MIN_SERVICE_YEARS|default:8 }}</div>
+          <span class="badge bg-light text-danger border border-danger-subtle"
+                style="font-size: 0.7rem;">ضابط الخدمة</span>
+        </div>
+        <div class="rule-value mb-1">{{ below_min_service|default:0 }}</div>
+        <div class="rule-note mb-1">
+          مرشحون لا يحققون الحد الأدنى لسنوات الخدمة المطلوبة.
+        </div>
+        <a href="#" class="rule-link">
+          عرض المرشحين المخالفين لهذا الضابط
+        </a>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="rule-card">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="rule-title">تقدير الأداء أقل من الحد المطلوب</div>
+          <span class="badge bg-light text-danger border border-danger-subtle"
+                style="font-size: 0.7rem;">ضابط الأداء</span>
+        </div>
+        <div class="rule-value mb-1">{{ low_performance|default:0 }}</div>
+        <div class="rule-note mb-1">
+          حالات تحتاج مراجعة من حيث نتائج الأداء الوظيفي.
+        </div>
+        <a href="#" class="rule-link">
+          عرض المرشحين ذوي الأداء المنخفض
+        </a>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="rule-card">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="rule-title">مستندات ناقصة أو غير مكتملة</div>
+          <span class="badge bg-light text-danger border border-danger-subtle"
+                style="font-size: 0.7rem;">المستندات</span>
+        </div>
+        <div class="rule-value mb-1">{{ missing_docs|default:0 }}</div>
+        <div class="rule-note mb-1">
+          مرشحون لم تُستكمل لهم الملفات أو المستندات المطلوبة.
+        </div>
+        <a href="#" class="rule-link">
+          عرض المرشحين ذوي المستندات الناقصة
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# الشبكة السفليّة: جدول القطاعات + ملخص الدورة #}
+<div class="row g-3">
+  <div class="col-12 col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <div class="fw-semibold" style="font-size: 0.92rem;">
+              توزيع المرشحين على القطاعات الحالية
+            </div>
+            <div style="font-size: 0.78rem; color:#64748b;">
+              يساعد على موازنة الحركة بين القطاعات ومعرفة كثافة المرشحين لكل قطاع.
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive mt-2">
+          <table class="table table-sm table-smaller align-middle mb-0">
+            <thead>
+              <tr>
+                <th>القطاع</th>
+                <th>عدد المرشحين</th>
+                <th>النسبة من الإجمالي</th>
+                <th style="width: 110px;">تمثيل بصري</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if by_sector %}
+                {% for row in by_sector %}
+                  <tr>
+                    <td>
+                      <span class="sector-pill">
+                        {{ row.sector|default:"غير محدد" }}
+                      </span>
+                    </td>
+                    <td>{{ row.total|default:0 }}</td>
+                    <td>
+                      {% if row.percent %}
+                        {{ row.percent }}%
+                      {% else %}
+                        –
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div class="bar-track">
+                        <div class="bar-fill"
+                             style="width: {{ row.percent|default:0 }}%;"></div>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="4" class="text-center text-muted">
+                    لا توجد بيانات كافية للتوزيع على القطاعات في هذه الدورة حتى الآن.
+                  </td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="summary-card">
+      <div class="fw-semibold mb-1" style="font-size: 0.92rem;">
+        ملخص سريع لحالة الدورة
+      </div>
+      <div style="font-size: 0.78rem; color:#64748b;">
+        لمحة عملية تساعد رئيس القسم على معرفة “أين وصلنا؟” في إجراءات الحركة.
+      </div>
+
+      <ul class="summary-list mt-2">
+        <li class="summary-item">
+          <span class="summary-dot ok"></span>
+          <span>
+            <span class="summary-label">المرشحون المستوفون:</span>
+            {{ eligible_count|default:0 }} من {{ total_candidates|default:0 }}
+          </span>
+        </li>
+        <li class="summary-item">
+          <span class="summary-dot warn"></span>
+          <span>
+            <span class="summary-label">حالات تحت الإجراء:</span>
+            {{ pending_count|default:0 }} مرشح/مرشحة تحتاج استكمال بيانات أو قرار لجنة.
+          </span>
+        </li>
+        <li class="summary-item">
+          <span class="summary-dot dang"></span>
+          <span>
+            <span class="summary-label">حالات مخالفة للضوابط:</span>
+            {{ ineligible_count|default:0 }} حالة (خدمة، أداء، مستندات، أو ضوابط أخرى).
+          </span>
+        </li>
+      </ul>
+
+      <div class="mt-3">
+        <div class="mini-progress-label">
+          نسبة المرشحين الذين تم فرزهم مبدئياً
+        </div>
+        <div class="mini-progress-track">
+          <div class="mini-progress-fill"
+               style="width: {{ screening_ratio|default:0 }}%;"></div>
+        </div>
+
+        <div class="mini-progress-label mt-1">
+          نسبة المرشحين الذين عُرضوا على اللجان
+        </div>
+        <div class="mini-progress-track">
+          <div class="mini-progress-fill"
+               style="width: {{ committee_ratio|default:0 }}%;"></div>
+        </div>
+
+        <div class="mini-progress-label mt-1">
+          نسبة القرارات النهائية الصادرة
+        </div>
+        <div class="mini-progress-track">
+          <div class="mini-progress-fill"
+               style="width: {{ final_decision_ratio|default:0 }}%;"></div>
+        </div>
+      </div>
+
+      <div class="mt-2" style="font-size: 0.72rem; color:#9ca3af;">
+        يمكن احتساب هذه النسب مباشرة من بيانات
+        <code>Candidate</code> و <code>ScreeningResult</code>
+        (عدد من لديهم لجنة، عدد من لديهم قرار نهائي، ...).
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}

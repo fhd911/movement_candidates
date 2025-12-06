@@ -1,0 +1,112 @@
+{% extends "candidates/base.html" %}
+{% load static %}
+
+{% block title %}مرشحو لجنة المطابقة{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div>
+      <h1 class="h5 mb-1">مرشحو لجنة المطابقة: {{ committee.name }}</h1>
+      {% if current_movement %}
+        <div class="text-muted small">
+          الحركة الحالية: {{ current_movement.name }} ({{ current_movement.year }})
+        </div>
+      {% endif %}
+    </div>
+
+    <form method="get" class="d-flex gap-2">
+      {% if cycle_id %}
+        <input type="hidden" name="cycle" value="{{ cycle_id }}">
+      {% endif %}
+      <input type="text"
+             name="q"
+             value="{{ q }}"
+             class="form-control form-control-sm"
+             placeholder="بحث بالاسم / السجل / المدرسة">
+      <button type="submit" class="btn btn-outline-secondary btn-sm">
+        بحث
+      </button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>الاسم</th>
+            <th>السجل المدني</th>
+            <th>المدرسة الحالية</th>
+            <th>المدرسة المطلوبة</th>
+            <th>الحالة</th>
+            <th class="text-center">الاستمارة</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in candidates %}
+            <tr>
+              <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+              <td>{{ c.full_name }}</td>
+              <td>{{ c.national_id }}</td>
+              <td>{{ c.current_school|default:"-" }}</td>
+              <td>{{ c.requested_school|default:"-" }}</td>
+              <td>
+                {% if c.status == "accepted" %}
+                  <span class="badge bg-success-subtle text-success">مقبول</span>
+                {% elif c.status == "rejected" %}
+                  <span class="badge bg-danger-subtle text-danger">مستبعد</span>
+                {% else %}
+                  <span class="badge bg-warning-subtle text-warning">قيد الإجراء</span>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                <a href="{% url 'candidates:detail' c.pk %}"
+                   class="btn btn-primary btn-sm">
+                  فتح الاستمارة
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="text-center text-muted py-3">
+                لا يوجد مرشحون مرتبطون بهذه اللجنة في الحركة الحالية.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <div class="small text-muted">
+          إجمالي: {{ page_obj.paginator.count }} مرشح
+        </div>
+        <nav>
+          <ul class="pagination pagination-sm mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}{% if cycle_id %}&cycle={{ cycle_id }}{% endif %}">السابق</a>
+              </li>
+            {% endif %}
+            <li class="page-item disabled">
+              <span class="page-link">
+                صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+              </span>
+            </li>
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}{% if cycle_id %}&cycle={{ cycle_id }}{% endif %}">التالي</a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,711 @@
+{% extends "candidates/base.html" %}
+{% load static %}
+
+{% block title %}بيانات المرشح{% endblock %}
+
+{% block content %}
+<style>
+  .detail-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 8px 32px;
+  }
+
+  .candidate-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .candidate-main-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .candidate-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .candidate-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    color: #374151;
+    white-space: nowrap;
+  }
+
+  .pill-badge-soft-green {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+
+  .pill-badge-soft-red {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+
+  .pill-badge-soft-amber {
+    background: #fef3c7;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+
+  .steps-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .step-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 2px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    background: #ffffff;
+  }
+
+  .step-dot-active {
+    border-color: #16a34a;
+    background: #bbf7d0;
+    color: #065f46;
+  }
+
+  .step-label-active {
+    color: #065f46;
+    font-weight: 600;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .card-main {
+    border-radius: 18px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .card-main-yellow {
+    background: #fffbeb;
+    border-color: #fef3c7;
+  }
+
+  .card-main-red {
+    background: #fef2f2;
+    border-color: #fee2e2;
+  }
+
+  .card-main-green {
+    background: #ecfdf5;
+    border-color: #bbf7d0;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 6px;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .two-column-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1.4fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .two-column-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .section-card {
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .info-table th,
+  .info-table td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: right;
+  }
+
+  .info-table th {
+    width: 30%;
+    font-weight: 600;
+    background: #f9fafb;
+    font-size: 12px;
+    color: #4b5563;
+  }
+
+  .small-note {
+    font-size: 11px;
+    color: #6b7280;
+  }
+
+  .rules-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .rules-reason-box {
+    max-width: 260px;
+  }
+
+  /* تبويب التلخيص (منظّم أكثر) */
+  .summary-strip {
+    border-radius: 16px;
+    border: 1px solid #bbf7d0;
+    background: linear-gradient(135deg, #ecfdf5, #f9fafb);
+    padding: 8px 12px;
+    margin: 10px 0 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .summary-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #065f46;
+    font-weight: 600;
+  }
+
+  .summary-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .summary-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    font-size: 11px;
+    color: #065f46;
+    white-space: nowrap;
+  }
+
+  .summary-pill-warning {
+    border-color: #fed7aa;
+    background: #fff7ed;
+    color: #9a3412;
+  }
+
+  .summary-pill-danger {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+  }
+
+  @media print {
+    .d-print-none {
+      display: none !important;
+    }
+    body {
+      background: #ffffff !important;
+    }
+    .detail-wrapper {
+      max-width: 100%;
+      padding: 0;
+    }
+  }
+</style>
+
+<div class="detail-wrapper">
+
+  <!-- رأس الصفحة -->
+  <div class="candidate-header">
+    <div>
+      <div class="candidate-main-title">
+        {{ candidate.full_name|default:"مرشح بدون اسم" }}
+      </div>
+      <div class="candidate-subtitle">
+        السجل المدني: {{ candidate.national_id }}{% if candidate.employee_id %} – رقم الوظيفة: {{ candidate.employee_id }}{% endif %}
+      </div>
+
+      <!-- شارات سريعة -->
+      <div class="candidate-tags-row">
+        {% if candidate.stage == "screening" %}
+          <span class="pill-badge pill-badge-soft-green">المرحلة الحالية: مطابقة الضوابط</span>
+        {% else %}
+          <span class="pill-badge">المرحلة الحالية: غير محددة</span>
+        {% endif %}
+
+        {% if candidate.status == "accepted" %}
+          <span class="pill-badge pill-badge-soft-green">الحالة: مقبول</span>
+        {% elif candidate.status == "rejected" %}
+          <span class="pill-badge pill-badge-soft-red">الحالة: مستبعد</span>
+        {% else %}
+          <span class="pill-badge pill-badge-soft-amber">الحالة: قيد الإجراء</span>
+        {% endif %}
+
+        {% if same_school_count %}
+          <span class="pill-badge">
+            عدد المرشحين على نفس المدرسة: {{ same_school_count }}
+          </span>
+        {% endif %}
+
+        {% if candidate.data_verified %}
+          <span class="pill-badge pill-badge-soft-green">
+            ✅ تم اعتماد بيانات المرشح
+          </span>
+        {% endif %}
+      </div>
+
+      <!-- تبويب التلخيص المنظّم -->
+      <div class="summary-strip">
+        <div class="summary-header">
+          <span>ملخص حالة المرشح</span>
+        </div>
+        <div class="summary-items">
+
+          {# حالة الضوابط #}
+          {% if candidate.rules_ok %}
+            <span class="summary-pill">
+              حالة الضوابط: انطبقت
+            </span>
+          {% elif candidate.rules_ok is not None and not candidate.rules_ok %}
+            <span class="summary-pill summary-pill-danger">
+              حالة الضوابط: لم تنطبق{% if candidate.get_rules_fail_reason_display %} – {{ candidate.get_rules_fail_reason_display }}{% endif %}
+            </span>
+          {% else %}
+            <span class="summary-pill summary-pill-warning">
+              حالة الضوابط: غير محددة
+            </span>
+          {% endif %}
+
+          {# اعتماد البيانات #}
+          {% if candidate.data_verified %}
+            <span class="summary-pill">
+              اعتماد البيانات: معتمد
+            </span>
+          {% else %}
+            <span class="summary-pill summary-pill-warning">
+              اعتماد البيانات: غير معتمد بعد
+            </span>
+          {% endif %}
+
+          {# ترشيح الاختبار #}
+          {% if screening %}
+            {% if screening.is_eligible_for_exam %}
+              <span class="summary-pill">
+                الاختبار: مرشح{% if screening.total_score %} – مجموع {{ screening.total_score }}{% endif %}
+              </span>
+            {% else %}
+              <span class="summary-pill summary-pill-danger">
+                الاختبار: غير مرشح{% if screening.total_score %} – مجموع {{ screening.total_score }}{% endif %}
+              </span>
+            {% endif %}
+          {% else %}
+            <span class="summary-pill summary-pill-warning">
+              الاختبار: لا توجد بيانات ترشيح
+            </span>
+          {% endif %}
+
+          {% if screening and screening.committee %}
+            <span class="summary-pill">
+              لجنة المطابقة: {{ screening.committee.name }}
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- مسار التقدّم -->
+      <div class="steps-row">
+        <div class="step-item">
+          <div class="step-dot {% if candidate.stage in 'screening' %}step-dot-active{% endif %}">1</div>
+          <div class="{% if candidate.stage in 'screening' %}step-label-active{% endif %}">
+            مطابقة الضوابط
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-dot {% if candidate.data_verified %}step-dot-active{% endif %}">2</div>
+          <div class="{% if candidate.data_verified %}step-label-active{% endif %}">
+            اعتماد بيانات المطابقة
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-dot {% if screening and screening.is_eligible_for_exam %}step-dot-active{% endif %}">3</div>
+          <div class="{% if screening and screening.is_eligible_for_exam %}step-label-active{% endif %}">
+            مرشح لدخول الاختبار
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions d-print-none">
+      <a href="{% url 'candidates:list' %}" class="btn btn-outline-secondary btn-sm">
+        ◀ العودة لقائمة المرشحين
+      </a>
+
+      <a href="{% url 'candidates:candidate_screening_report' candidate.pk %}"
+         class="btn btn-outline-primary btn-sm" target="_blank">
+        🖨 تقرير مطابقة مطبوع
+      </a>
+
+      <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+        طباعة شاشة البيانات
+      </button>
+    </div>
+  </div>
+
+  <!-- بقية الصفحة كما هي ... -->
+
+  <div class="two-column-grid">
+
+    <!-- لجنة المطابقة -->
+    <div class="card-main">
+      <div class="card-title">لجنة المطابقة</div>
+      <div class="card-subtitle">
+        اختر لجنة المطابقة لهذا المرشح (للإدارة)، ثم احفظ التوزيع من شاشة توزيع المرشحين على اللجان أو من هنا مباشرة.
+      </div>
+
+      {% if is_movement_admin and screening_committees %}
+        <form method="post" action="{% url 'candidates:assign_candidate_to_committee' candidate.pk %}"
+              class="d-print-none">
+          {% csrf_token %}
+          <div class="mb-2">
+            <select name="committee" class="form-select form-select-sm">
+              <option value="">لم يتم اختيار لجنة بعد</option>
+              {% for com in screening_committees %}
+                <option value="{{ com.id }}"
+                        {% if screening and screening.committee_id == com.id %}selected{% endif %}>
+                  {{ com.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" class="btn btn-success btn-sm">
+            💾 حفظ لجنة المطابقة
+          </button>
+        </form>
+      {% else %}
+        <div class="mt-1">
+          {% if screening and screening.committee %}
+            <span class="pill-badge">
+              اللجنة الحالية: {{ screening.committee.name }}
+            </span>
+          {% else %}
+            <span class="small-note">لم يتم تحديد لجنة مطابقة لهذا المرشح بعد.</span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="small-note mt-2">
+        لا يمكن تحديد لجنة المطابقة إلا بعد:
+        <br>- انطباق الضوابط على المرشح.
+        <br>- أن تكون حالته <strong>مقبول</strong>.
+      </div>
+    </div>
+
+    <!-- تقرير مطابقة الضوابط -->
+    <div class="card-main card-main-yellow">
+      <div class="card-title">تقرير مطابقة الضوابط للمرشح</div>
+
+      <div class="tag-row mb-2">
+        {% if years_of_service is not None %}
+          <span class="pill-badge pill-badge-soft-green">
+            سنوات الخدمة (من نور): {{ years_of_service }} سنة
+          </span>
+        {% endif %}
+
+        {% if under_min_service %}
+          <span class="pill-badge pill-badge-soft-red">
+            أقل من الحد الأدنى ({{ MIN_SERVICE_YEARS }} سنوات)
+          </span>
+        {% endif %}
+
+        {% if requested_sector_norm %}
+          <span class="pill-badge">
+            القطاع المطلوب: {{ requested_sector_norm }}
+          </span>
+        {% endif %}
+        {% if noor_sector_norm %}
+          <span class="pill-badge">
+            قطاع نور: {{ noor_sector_norm }}
+          </span>
+        {% endif %}
+
+        {% if requested_sector_norm and noor_sector_norm %}
+          {% if sector_mismatch %}
+            <span class="pill-badge pill-badge-soft-red">
+              ⚠ عدم تطابق قطاع نور مع القطاع المطلوب
+            </span>
+          {% else %}
+            <span class="pill-badge pill-badge-soft-green">
+              ✅ قطاع نور مطابق للقطاع المطلوب
+            </span>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">حالة المطابقة</div>
+        <div class="small-note mb-1">تستخدم هذه الحالة لتحديد قبول/استبعاد المرشح من الحركة.</div>
+
+        <form method="post"
+              action="{% url 'candidates:toggle_rules_status' candidate.pk %}"
+              class="rules-form-row d-print-none">
+          {% csrf_token %}
+
+          <div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="rules_ok" id="rules_ok_yes"
+                     value="1" {% if candidate.rules_ok %}checked{% endif %}>
+              <label class="form-check-label" for="rules_ok_yes">
+                انطبقت الضوابط على المرشح
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="rules_ok" id="rules_ok_no"
+                     value="0" {% if candidate.rules_ok is not None and not candidate.rules_ok %}checked{% endif %}>
+              <label class="form-check-label" for="rules_ok_no">
+                لم تنطبق الضوابط على المرشح
+              </label>
+            </div>
+            <div class="form-text small-note">
+              إذا لم يتم تحديد أي خيار ستظل حالة الضوابط <strong>غير محددة</strong>.
+            </div>
+          </div>
+
+          <div class="rules-reason-box" id="rules-reason-box">
+            <label class="form-label mb-1" style="font-size: 12px;">سبب عدم انطباق الضوابط</label>
+            <select name="rules_fail_reason" class="form-select form-select-sm">
+              <option value="">اختر سبباً...</option>
+              {% for value,label in rules_choices %}
+                <option value="{{ value }}"
+                        {% if candidate.rules_fail_reason == value %}selected{% endif %}>
+                  {{ label }}
+                </option>
+              {% endfor %}
+              {% if not rules_choices %}
+                <option value="other"
+                        {% if candidate.rules_fail_reason == "other" %}selected{% endif %}>
+                  سبب آخر
+                </option>
+              {% endif %}
+            </select>
+            <div class="small-note mt-1">
+              * يستخدم فقط عند اختيار "لم تنطبق الضوابط".
+            </div>
+          </div>
+
+          <div>
+            <button type="submit" class="btn btn-primary btn-sm">
+              💾 حفظ حالة المطابقة
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-2">
+          {% if candidate.rules_ok %}
+            <span class="pill-badge pill-badge-soft-green">
+              الحالة الحالية: انطبقت الضوابط – المرشح مقبول في هذه المرحلة.
+            </span>
+          {% elif candidate.rules_ok is not None and not candidate.rules_ok %}
+            <span class="pill-badge pill-badge-soft-red">
+              الحالة الحالية: لم تنطبق الضوابط
+              {% if candidate.rules_fail_reason %}
+                (السبب: {{ candidate.get_rules_fail_reason_display|default:candidate.rules_fail_reason }})
+              {% endif %}
+            </span>
+          {% else %}
+            <span class="pill-badge pill-badge-soft-amber">
+              لم يتم تحديد حالة الضوابط بعد.
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if screening %}
+        <div class="small-note mt-1">
+          حالة ترشيح الاختبار:
+          {% if screening.is_eligible_for_exam %}
+            <strong style="color:#15803d;">مرشح لدخول الاختبار</strong>
+          {% else %}
+            <strong style="color:#991b1b;">غير مرشح لدخول الاختبار</strong>
+          {% endif %}
+          {% if screening.total_score %}
+            – مجموع نقاط المطابقة: {{ screening.total_score }}
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- بيانات المرشح -->
+  <div class="section-card mt-2">
+    <div class="section-title">البيانات الأساسية</div>
+    <table class="info-table">
+      <tr>
+        <th>العمل الحالي</th>
+        <td>{{ candidate.current_job|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>المدرسة الحالية</th>
+        <td>{{ candidate.current_school|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>مكتب التعليم</th>
+        <td>{{ candidate.office|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>المحافظة</th>
+        <td>{{ candidate.governorate|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>المدرسة المرشح لها</th>
+        <td>{{ candidate.requested_school|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>قطاع نور (نصّياً)</th>
+        <td>{{ candidate.noor_sector|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>تاريخ المباشرة (نور)</th>
+        <td>{{ candidate.noor_start_date|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>سنوات الخدمة (محسوبة)</th>
+        <td>
+          {% if years_of_service is not None %}
+            {{ years_of_service }} سنة
+            {% if under_min_service %}
+              <span class="pill-badge pill-badge-soft-red">أقل من {{ MIN_SERVICE_YEARS }} سنوات</span>
+            {% endif %}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>البريد الإلكتروني</th>
+        <td>{{ candidate.email|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>الجوال</th>
+        <td>{{ candidate.mobile|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>السيرة الذاتية والشواهد</th>
+        <td>
+          {% if candidate.cv_link %}
+            {% if 'http' in candidate.cv_link %}
+              <a href="{{ candidate.cv_link }}" target="_blank" rel="noopener"
+                 class="btn btn-outline-primary btn-sm mb-1">
+                📂 استعراض السيرة الذاتية
+              </a>
+              <div class="small-note" style="direction:ltr; word-break:break-all;">
+                {{ candidate.cv_link }}
+              </div>
+            {% else %}
+              <div class="small-note">
+                {{ candidate.cv_link }}
+              </div>
+            {% endif %}
+          {% else %}
+            <span class="small-note">لا يوجد رابط سيرة ذاتية مسجّل لهذا المرشح.</span>
+          {% endif %}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+  (function () {
+    const box = document.getElementById("rules-reason-box");
+    const yes = document.getElementById("rules_ok_yes");
+    const no = document.getElementById("rules_ok_no");
+
+    function updateBox() {
+      if (!box) return;
+      if (no && no.checked) {
+        box.style.display = "block";
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    if (yes) yes.addEventListener("change", updateBox);
+    if (no) no.addEventListener("change", updateBox);
+
+    updateBox();
+  })();
+</script>
+{% endblock %}

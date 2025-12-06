@@ -1,0 +1,773 @@
+{% extends "candidates/base.html" %}
+
+{% block title %}توزيع المرشحين على لجان المطابقة{% endblock %}
+
+{% block extra_head %}
+<style>
+  .page-wrapper {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 10px 32px;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .page-title-box h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    color: #022c22;
+  }
+
+  .page-title-box p {
+    margin: 0;
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .badge-cycle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid #bbf7d0;
+    background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
+    font-size: 11px;
+    color: #065f46;
+    margin-top: 6px;
+  }
+
+  .badge-cycle strong {
+    font-weight: 700;
+  }
+
+  .actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn-soft-primary {
+    border-radius: 999px;
+    background: linear-gradient(135deg, #047857, #059669);
+    border: 1px solid #10b981;
+    color: #ecfdf5;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+  }
+
+  .btn-soft-primary:hover {
+    background: linear-gradient(135deg, #065f46, #047857);
+    border-color: #22c55e;
+    color: #ecfdf5;
+  }
+
+  .btn-soft-light {
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    color: #374151;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+  }
+
+  .btn-soft-light:hover {
+    background: #f3f4f6;
+    color: #111827;
+  }
+
+  /* زر تحذيري ناعم لإلغاء التوزيع */
+  .btn-soft-danger {
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fee2e2, #fef2f2);
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+  }
+
+  .btn-soft-danger:hover {
+    background: linear-gradient(135deg, #fecaca, #fee2e2);
+    border-color: #fca5a5;
+    color: #7f1d1d;
+  }
+
+  /* كروت الملخص */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .summary-card {
+    border-radius: 16px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    background: linear-gradient(135deg, #f9fafb, #ecfdf5);
+  }
+
+  .summary-title {
+    font-size: 12px;
+    color: #6b7280;
+    margin-bottom: 4px;
+  }
+
+  .summary-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .summary-sub {
+    font-size: 11px;
+    color: #9ca3af;
+  }
+
+  .summary-pill-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: #ecfdf5;
+    color: #047857;
+    font-size: 11px;
+    border: 1px solid #bbf7d0;
+  }
+
+  .summary-pill-warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: #fffbeb;
+    color: #b45309;
+    font-size: 11px;
+    border: 1px solid #fed7aa;
+  }
+
+  /* كرت ملخص اللجان */
+  .committee-summary-card {
+    border-radius: 16px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+  }
+
+  .committee-summary-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+
+  .committee-summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px dashed #e5e7eb;
+  }
+
+  .committee-summary-item:last-child {
+    border-bottom: none;
+  }
+
+  .committee-name {
+    font-weight: 600;
+    color: #111827;
+  }
+
+  .committee-count {
+    font-weight: 600;
+    color: #047857;
+  }
+
+  .committee-bar-track {
+    flex: 1;
+    height: 4px;
+    border-radius: 999px;
+    background-color: #e5e7eb;
+    margin: 0 8px;
+    overflow: hidden;
+  }
+
+  .committee-bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+  }
+
+  /* فلاتر أعلى الجدول */
+  .filters-card {
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    padding: 10px 12px 8px;
+    margin-bottom: 12px;
+  }
+
+  .filters-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  .filter-group {
+    min-width: 140px;
+  }
+
+  .filter-label {
+    font-size: 11px;
+    color: #6b7280;
+    margin-bottom: 2px;
+  }
+
+  .filter-input,
+  .filter-select {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+
+  .filter-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* جدول المرشحين */
+  .table-smaller th,
+  .table-smaller td {
+    font-size: 11.5px;
+  }
+
+  .badge-gender-m {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+  }
+
+  .badge-gender-f {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background-color: #fdf2ff;
+    color: #a21caf;
+    font-size: 11px;
+  }
+
+  .badge-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  .badge-status-accepted {
+    background-color: #ecfdf5;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+  }
+
+  .badge-status-pending {
+    background-color: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fed7aa;
+  }
+
+  .badge-status-rejected {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .badge-verified {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background-color: #eef2ff;
+    color: #4f46e5;
+    font-size: 11px;
+    border: 1px solid #c7d2fe;
+  }
+
+  .committee-select {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .assign-btn {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .text-muted-mini {
+    font-size: 10px;
+    color: #9ca3af;
+  }
+</style>
+{% endblock extra_head %}
+
+{% block content %}
+<div class="page-wrapper">
+
+  <!-- هيدر الصفحة -->
+  <div class="page-header">
+    <div class="page-title-box">
+      <h1>توزيع المرشحين على لجان المطابقة</h1>
+      <p>
+        هذه الشاشة مخصّصة لتوزيع المرشحين المنطبقة عليهم الضوابط على لجان المطابقة،
+        مع إمكانية التوزيع الآلي أو التعديل اليدوي.
+      </p>
+
+      {% if current_movement %}
+        <div class="badge-cycle">
+          <i class="fa fa-sync-alt"></i>
+          <span>دورة الحركة:</span>
+          <strong>{{ current_movement.name|default:current_movement.id }}</strong>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="actions-row">
+      <!-- زر التوزيع الآلي -->
+      <form method="post"
+            action="{% url 'candidates:auto_assign_committees' %}?{{ request.GET.urlencode }}">
+        {% csrf_token %}
+        <button type="submit" class="btn-soft-primary">
+          <i class="fa fa-random ms-1"></i>
+          توزيع آلي على لجان المطابقة
+        </button>
+      </form>
+
+      <!-- زر إلغاء التوزيع (إلغاء إسناد اللجان عن المرشحين في النتائج الحالية) -->
+      <form method="post"
+            action="{% url 'candidates:auto_unassign_committees' %}?{{ request.GET.urlencode }}"
+            id="unassign-form">
+        {% csrf_token %}
+        <button type="submit" class="btn-soft-danger">
+          <i class="fa fa-undo ms-1"></i>
+          إلغاء توزيع اللجان للنتائج الحالية
+        </button>
+      </form>
+
+      <a href="{% url 'candidates:committee_dashboard' %}"
+         class="btn-soft-light">
+        <i class="fa fa-school ms-1"></i>
+        لوحة متابعة المدارس
+      </a>
+    </div>
+  </div>
+
+  <!-- كروت الملخّص -->
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="summary-title">إجمالي المرشحين القابلين للتوزيع</div>
+      <div class="summary-value">{{ total_assignable|default:0 }}</div>
+      <div class="summary-sub">
+        منطبقة عليهم الضوابط وحالتهم (مقبول) في الدورة الحالية.
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-title">مرشحون غير موزعين على أي لجنة</div>
+      <div class="summary-value">{{ unassigned_total|default:0 }}</div>
+      <div class="summary-sub">
+        يمكن توزيعهم آليًا أو يدويًا من خلال هذه الشاشة.
+      </div>
+      {% if unassigned_total %}
+        <div class="mt-1">
+          <span class="summary-pill-warn">
+            <i class="fa fa-exclamation-triangle"></i>
+            توجد ملفات تحتاج توزيع
+          </span>
+        </div>
+      {% else %}
+        <div class="mt-1">
+          <span class="summary-pill-ok">
+            <i class="fa fa-check-circle"></i>
+            جميع المرشحين موزعون
+          </span>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="committee-summary-card">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <div class="summary-title mb-0">توزيع المرشحين على اللجان</div>
+        <span class="text-muted-mini">
+          عدد اللجان: {{ screening_committees|length }}
+        </span>
+      </div>
+      <ul class="committee-summary-list">
+        {% if committee_summary %}
+          {% for row in committee_summary %}
+            <li class="committee-summary-item">
+              <span class="committee-name">
+                {{ row.committee.name|default:"لجنة بدون اسم" }}
+              </span>
+              <div class="committee-bar-track">
+                {# عرض بسيط: لو total_assignable = 0 نخليها 0% #}
+                {% if total_assignable > 0 %}
+                  {% with perc=row.assigned_total|default:0 %}
+                    <div class="committee-bar-fill"
+                         style="width: {{ perc|floatformat:0 }}%; max-width:100%;"></div>
+                  {% endwith %}
+                {% else %}
+                  <div class="committee-bar-fill" style="width: 0%;"></div>
+                {% endif %}
+              </div>
+              <span class="committee-count">
+                {{ row.assigned_total|default:0 }}
+              </span>
+            </li>
+          {% endfor %}
+        {% else %}
+          <li class="committee-summary-item">
+            <span class="text-muted-mini">
+              لا توجد بيانات توزيع بعد. ابدأ بإضافة لجان أو تنفيذ التوزيع الآلي.
+            </span>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- كرت الفلاتر -->
+  <div class="filters-card">
+    <form method="get">
+      <div class="filters-row">
+        <div class="filter-group">
+          <label class="filter-label">مكتب التعليم</label>
+          <select name="office" class="form-select filter-select">
+            <option value="">كل المكاتب</option>
+            {% for o in office_choices %}
+              <option value="{{ o }}"
+                      {% if office == o %}selected{% endif %}>
+                {{ o }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">المحافظة</label>
+          <select name="governorate" class="form-select filter-select">
+            <option value="">كل المحافظات</option>
+            {% for g in governorate_choices %}
+              <option value="{{ g }}"
+                      {% if governorate == g %}selected{% endif %}>
+                {{ g }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">اللجنة الحالية</label>
+          <select name="committee" class="form-select filter-select">
+            <option value="">كل اللجان</option>
+            <option value="unassigned"
+                    {% if committee_filter == "unassigned" %}selected{% endif %}>
+              غير موزعين على لجنة
+            </option>
+            {% for com in screening_committees %}
+              <option value="{{ com.id }}"
+                      {% if committee_filter|add:"" == com.id|add:"" %}selected{% endif %}>
+                {{ com.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">جنس المرشح</label>
+          <select name="gender" class="form-select filter-select">
+            <option value="">الكل</option>
+            <option value="m" {% if gender == "m" %}selected{% endif %}>بنين</option>
+            <option value="f" {% if gender == "f" %}selected{% endif %}>بنات</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label">بحث بالمدرسة المطلوبة</label>
+          <input type="text"
+                 name="school"
+                 value="{{ requested_school_filter }}"
+                 class="form-control filter-input"
+                 placeholder="اسم المدرسة...">
+        </div>
+
+        <div class="filter-actions ms-auto">
+          <button type="submit" class="btn btn-success btn-sm">
+            <i class="fa fa-filter ms-1"></i>
+            تطبيق الفلاتر
+          </button>
+          <a href="{% url 'candidates:committee_assignment' %}"
+             class="btn btn-outline-secondary btn-sm">
+            مسح الفلاتر
+          </a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- جدول المرشحين -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-2">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div style="font-size: 13px; color:#4b5563;">
+          عدد المرشحين في النتائج الحالية:
+          <strong>{{ page_obj.paginator.count }}</strong>
+          {% if committee_filter == "unassigned" %}
+            <span class="text-muted-mini ms-1">
+              (غير موزعين فقط)
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-sm table-hover table-smaller align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th style="width:40px;">#</th>
+              <th>الاسم</th>
+              <th>السجل المدني</th>
+              <th>المدرسة المطلوبة</th>
+              <th>المكتب / المحافظة</th>
+              <th>الجنس</th>
+              <th>الحالة</th>
+              <th>اعتماد البيانات</th>
+              <th>اللجنة الحالية</th>
+              <th style="width: 180px;">توزيع / نقل للجنة</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if candidates %}
+              {% for c in candidates %}
+                <tr>
+                  <td>
+                    {{ forloop.counter0|add:page_start_index|add:1 }}
+                  </td>
+                  <td>
+                    <a href="{% url 'candidates:detail' c.pk %}">
+                      {{ c.full_name }}
+                    </a>
+                  </td>
+                  <td>{{ c.national_id }}</td>
+                  <td>{{ c.requested_school|default:"لم يُحدّد" }}</td>
+                  <td>
+                    <div style="font-size:11px;">
+                      {% if c.office %}
+                        <div>{{ c.office }}</div>
+                      {% endif %}
+                      {% if c.governorate %}
+                        <div class="text-muted-mini">{{ c.governorate }}</div>
+                      {% endif %}
+                    </div>
+                  </td>
+                  <td>
+                    {% if c.gender == "m" %}
+                      <span class="badge-gender-m">بنين</span>
+                    {% elif c.gender == "f" %}
+                      <span class="badge-gender-f">بنات</span>
+                    {% else %}
+                      <span class="text-muted-mini">غير محدد</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if c.status == "accepted" %}
+                      <span class="badge-status badge-status-accepted">مقبول</span>
+                    {% elif c.status == "pending" %}
+                      <span class="badge-status badge-status-pending">تحت الإجراء</span>
+                    {% elif c.status == "rejected" %}
+                      <span class="badge-status badge-status-rejected">مستبعد</span>
+                    {% else %}
+                      <span class="text-muted-mini">
+                        {{ c.get_status_display|default:c.status }}
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if c.data_verified %}
+                      <span class="badge-verified">
+                        <i class="fa fa-check ms-1"></i>
+                        معتمد
+                      </span>
+                    {% else %}
+                      <span class="text-muted-mini">غير معتمد</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% with sr=c.screening_result %}
+                      {% if sr and sr.committee %}
+                        <span style="font-size:11px;">{{ sr.committee.name }}</span>
+                      {% else %}
+                        <span class="text-muted-mini">لا توجد لجنة بعد</span>
+                      {% endif %}
+                    {% endwith %}
+                  </td>
+                  <td>
+                    <form method="post"
+                          action="{% url 'candidates:assign_candidate_to_committee' c.pk %}"
+                          class="d-flex gap-1 align-items-center">
+                      {% csrf_token %}
+                      <select name="committee"
+                              class="form-select committee-select">
+                        <option value="">اختر لجنة...</option>
+                        {% for com in screening_committees %}
+                          {% with sr=c.screening_result %}
+                            <option value="{{ com.id }}"
+                              {% if sr and sr.committee_id == com.id %}selected{% endif %}>
+                              {{ com.name }}
+                            </option>
+                          {% endwith %}
+                        {% endfor %}
+                      </select>
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit"
+                              class="btn btn-success assign-btn">
+                        حفظ
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="10" class="text-center text-muted">
+                  لا توجد مرشحين مطابقة لشروط الفلاتر الحالية.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- الترقيم -->
+      {% if page_obj.has_other_pages %}
+        <nav class="mt-2">
+          <ul class="pagination pagination-sm justify-content-center mb-0">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}&{{ base_query }}">
+                  السابق
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled">
+                <span class="page-link">السابق</span>
+              </li>
+            {% endif %}
+
+            <li class="page-item active">
+              <span class="page-link">
+                صفحة {{ page_obj.number }} من {{ page_obj.paginator.num_pages }}
+              </span>
+            </li>
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}&{{ base_query }}">
+                  التالي
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled">
+                <span class="page-link">التالي</span>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- مودال تأكيد إلغاء توزيع اللجان -->
+  <div class="modal fade" id="unassignConfirmModal" tabindex="-1"
+       aria-labelledby="unassignConfirmLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-1">
+          <h5 class="modal-title" id="unassignConfirmLabel" style="font-size: 15px;">
+            تأكيد إلغاء توزيع اللجان
+          </h5>
+          <button type="button" class="btn-close ms-0" data-bs-dismiss="modal"
+                  aria-label="إغلاق"></button>
+        </div>
+        <div class="modal-body pt-0">
+          <p class="mb-2" style="font-size: 13px; color:#4b5563;">
+            سيتم إلغاء إسناد اللجان عن المرشحين
+            ضمن <strong>النتائج الحالية فقط</strong>.
+          </p>
+          <p class="mb-0 text-danger" style="font-size:12px;">
+            لن يتم حذف أي مرشح أو تغيير حالة الضوابط،
+            سيتم فقط فك الربط بين المرشح واللجنة.
+          </p>
+        </div>
+        <div class="modal-footer border-0 pt-1">
+          <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">
+            تراجع
+          </button>
+          <button type="button" class="btn btn-danger btn-sm" id="confirmUnassignBtn">
+            نعم، إلغاء التوزيع
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var unassignForm = document.getElementById("unassign-form");
+    var confirmModalEl = document.getElementById("unassignConfirmModal");
+    var confirmBtn = document.getElementById("confirmUnassignBtn");
+
+    if (!unassignForm || !confirmModalEl || !confirmBtn || typeof bootstrap === "undefined") {
+      return;
+    }
+
+    var bsModal = new bootstrap.Modal(confirmModalEl);
+
+    // إظهار المودال بدل confirm() عند محاولة الإرسال
+    unassignForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      bsModal.show();
+    });
+
+    // عند الضغط على "نعم، إلغاء التوزيع" يتم تنفيذ الإرسال فعلياً
+    confirmBtn.addEventListener("click", function () {
+      bsModal.hide();
+      unassignForm.submit();
+    });
+  });
+</script>
+{% endblock content %}

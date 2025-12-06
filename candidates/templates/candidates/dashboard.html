@@ -1,0 +1,554 @@
+{% extends "candidates/base.html" %}
+
+{% block title %}لوحة إحصاءات حركة المرشحين{% endblock %}
+
+{% block content %}
+
+<style>
+  .dash-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 8px 24px;
+  }
+
+  .dash-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .dash-header-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .dash-header-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+  }
+
+  .dash-header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .dash-cards-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 992px) {
+    .dash-cards-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 576px) {
+    .dash-cards-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .dash-card {
+    border-radius: 16px;
+    border: 1px solid #e5e7eb;
+    padding: 10px 12px;
+    background: #f9fafb;
+  }
+
+  .dash-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .dash-card-label {
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .dash-card-value {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .dash-card-tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    white-space: nowrap;
+  }
+
+  .dash-card-main {
+    background: linear-gradient(135deg, #ecfdf5, #eff6ff);
+    border-color: #bfdbfe;
+  }
+
+  .dash-filters-card {
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    padding: 10px 12px;
+    background: #ffffff;
+    margin-bottom: 16px;
+  }
+
+  .dash-filters-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  @media (max-width: 992px) {
+    .dash-filters-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 576px) {
+    .dash-filters-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .dash-section {
+    margin-bottom: 18px;
+  }
+
+  .dash-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .dash-section-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .dash-section-subtitle {
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .dash-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .dash-table th,
+  .dash-table td {
+    border-bottom: 1px solid #e5e7eb;
+    padding: 6px 8px;
+    text-align: right;
+  }
+
+  .dash-table th {
+    background: #f9fafb;
+    font-weight: 600;
+    font-size: 12px;
+    color: #4b5563;
+  }
+
+  .dash-badge-soft {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef2ff;
+    border: 1px solid #e0e7ff;
+    color: #4338ca;
+  }
+
+  @media print {
+    .d-print-none {
+      display: none !important;
+    }
+    .dash-wrapper {
+      max-width: 100%;
+      padding: 0;
+    }
+  }
+</style>
+
+<div class="dash-wrapper">
+
+  <!-- رأس اللوحة -->
+  <div class="dash-header">
+    <div>
+      <div class="dash-header-title">
+        لوحة إحصاءات حركة المرشحين
+      </div>
+      <div class="dash-header-subtitle">
+        نظرة شاملة على أعداد المرشحين، حالة الضوابط، وتوزيع الطلبات على المدارس ومكاتب التعليم.
+      </div>
+      {% if office or governorate or status_filter or stage_filter %}
+        <div class="mt-1">
+          <span class="badge bg-light text-muted">
+            تمت التصفية حسب المعايير المختارة
+          </span>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="dash-header-actions d-print-none">
+      <a href="{% url 'candidates:dashboard' %}" class="btn btn-outline-secondary btn-sm">
+        🔄 إعادة تعيين الفلاتر
+      </a>
+      <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+        🖨 طباعة اللوحة
+      </button>
+    </div>
+  </div>
+
+  <!-- الفلاتر -->
+  <div class="dash-filters-card d-print-none">
+    <form method="get">
+      <div class="dash-filters-grid">
+        <div>
+          <label class="form-label mb-1" style="font-size: 12px;">مكتب التعليم</label>
+          <select name="office" class="form-select form-select-sm">
+            <option value="">الكل</option>
+            {% for o in office_choices %}
+              <option value="{{ o }}" {% if office == o %}selected{% endif %}>{{ o }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label mb-1" style="font-size: 12px;">المحافظة</label>
+          <select name="governorate" class="form-select form-select-sm">
+            <option value="">الكل</option>
+            {% for g in governorate_choices %}
+              <option value="{{ g }}" {% if governorate == g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label mb-1" style="font-size: 12px;">المرحلة</label>
+          <select name="stage" class="form-select form-select-sm">
+            <option value="">الكل</option>
+            {% for s in stage_choices %}
+              <option value="{{ s }}" {% if stage_filter == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="form-label mb-1" style="font-size: 12px;">حالة المرشح</label>
+          <select name="status" class="form-select form-select-sm">
+            <option value="">الكل</option>
+            <option value="accepted" {% if status_filter == "accepted" %}selected{% endif %}>مقبول</option>
+            <option value="rejected" {% if status_filter == "rejected" %}selected{% endif %}>مرفوض</option>
+            <option value="pending" {% if status_filter == "pending" %}selected{% endif %}>قيد الدراسة</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-2 text-start">
+        <button type="submit" class="btn btn-primary btn-sm">
+          🔍 تطبيق الفلاتر
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- كروت الأرقام الرئيسية -->
+  <div class="dash-cards-row">
+    <div class="dash-card dash-card-main">
+      <div class="dash-card-header">
+        <span class="dash-card-label">إجمالي عدد المرشحين</span>
+        <span class="dash-card-tag">جميع البيانات</span>
+      </div>
+      <div class="dash-card-value">{{ total_candidates }}</div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-label">مرشحون انطبقت عليهم الضوابط</span>
+      </div>
+      <div class="dash-card-value">{{ rules_ok_count }}</div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-label">مرشحون لم تنطبق عليهم الضوابط</span>
+      </div>
+      <div class="dash-card-value">{{ rules_not_ok_count }}</div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-label">لا تزال قيد التقييم</span>
+      </div>
+      <div class="dash-card-value">{{ rules_unknown_count }}</div>
+    </div>
+  </div>
+
+  <!-- كروت حالة الترشيح والاختبار -->
+  <div class="dash-cards-row">
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-label">مرشحون لدخول الاختبار</span>
+      </div>
+      <div class="dash-card-value">{{ eligible_count }}</div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-label">غير مرشحين للاختبار</span>
+      </div>
+      <div class="dash-card-value">{{ not_eligible_count }}</div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-label">مقبولون (نهائياً)</span>
+      </div>
+      <div class="dash-card-value">{{ status_accepted }}</div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-header">
+        <span class="dash-card-label">مرفوضون / لم يُقبلوا</span>
+      </div>
+      <div class="dash-card-value">{{ status_rejected }}</div>
+    </div>
+  </div>
+
+  <!-- قسم الرسوم البيانية -->
+  <div class="dash-section">
+    <div class="dash-section-header">
+      <div>
+        <div class="dash-section-title">توزيع المرشحين حسب الحالة والضوابط</div>
+        <div class="dash-section-subtitle">
+          رسومات بيانية سريعة توضح حالات المرشحين وحالة الضوابط.
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-2">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body">
+            <div class="dash-section-title mb-1" style="font-size: 14px;">حالة الترشيح</div>
+            <canvas id="statusChart" height="180"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-body">
+            <div class="dash-section-title mb-1" style="font-size: 14px;">حالة الضوابط</div>
+            <canvas id="rulesChart" height="180"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- أكثر المدارس طلباً -->
+  <div class="dash-section">
+    <div class="dash-section-header">
+      <div>
+        <div class="dash-section-title">أكثر المدارس طلباً في حركة الترشيح</div>
+        <div class="dash-section-subtitle">
+          أعلى المدارس التي تم اختيارها من قبل المرشحين في الطلبات.
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-2">
+      <div class="card-body">
+        <canvas id="schoolsChart" height="180"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>المدرسة</th>
+              <th style="width: 120px;">عدد المرشحين</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if top_schools %}
+              {% for item in top_schools %}
+                <tr>
+                  <td>{{ item.requested_school }}</td>
+                  <td>{{ item.count }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="2" class="text-center text-muted">
+                  لا توجد بيانات كافية لعرض أكثر المدارس طلباً.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- توزيع المرشحين حسب مكاتب التعليم -->
+  <div class="dash-section">
+    <div class="dash-section-header">
+      <div>
+        <div class="dash-section-title">توزيع المرشحين حسب مكاتب التعليم</div>
+        <div class="dash-section-subtitle">
+          يوضح عدد المرشحين في كل مكتب تعليم (بعد تطبيق الفلاتر).
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>مكتب التعليم</th>
+              <th style="width: 120px;">عدد المرشحين</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if by_office %}
+              {% for item in by_office %}
+                <tr>
+                  <td>{{ item.office }}</td>
+                  <td>{{ item.count }}</td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="2" class="text-center text-muted">
+                  لا توجد بيانات لعرضها حسب مكاتب التعليم.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+
+  <!-- Chart.js من CDN بسيط -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+  (function () {
+    // بيانات حالة الترشيح
+    const statusData = {
+      labels: ["مقبول", "مرفوض", "قيد الدراسة"],
+      datasets: [{
+        data: [
+          {{ status_accepted|default:0 }},
+          {{ status_rejected|default:0 }},
+          {{ status_pending|default:0 }}
+        ]
+      }]
+    };
+
+    // بيانات حالة الضوابط
+    const rulesData = {
+      labels: ["انطبقت الضوابط", "لم تنطبق الضوابط", "غير محدد"],
+      datasets: [{
+        data: [
+          {{ rules_ok_count|default:0 }},
+          {{ rules_not_ok_count|default:0 }},
+          {{ rules_unknown_count|default:0 }}
+        ]
+      }]
+    };
+
+    // بيانات أكثر المدارس طلباً
+    const schoolsLabels = [
+      {% for item in top_schools %}
+        "{{ item.requested_school|escapejs }}"{% if not forloop.last %},{% endif %}
+      {% endfor %}
+    ];
+    const schoolsCounts = [
+      {% for item in top_schools %}
+        {{ item.count }}{% if not forloop.last %},{% endif %}
+      {% endfor %}
+    ];
+
+    const statusCtx = document.getElementById("statusChart");
+    const rulesCtx = document.getElementById("rulesChart");
+    const schoolsCtx = document.getElementById("schoolsChart");
+
+    if (statusCtx) {
+      new Chart(statusCtx, {
+        type: "doughnut",
+        data: statusData,
+        options: {
+          plugins: {
+            legend: { position: "bottom" }
+          }
+        }
+      });
+    }
+
+    if (rulesCtx) {
+      new Chart(rulesCtx, {
+        type: "doughnut",
+        data: rulesData,
+        options: {
+          plugins: {
+            legend: { position: "bottom" }
+          }
+        }
+      });
+    }
+
+    if (schoolsCtx) {
+      new Chart(schoolsCtx, {
+        type: "bar",
+        data: {
+          labels: schoolsLabels,
+          datasets: [{
+            data: schoolsCounts
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { precision: 0 }
+            }
+          }
+        }
+      });
+    }
+  })();
+  </script>
+{% endblock %}

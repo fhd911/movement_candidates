@@ -1,0 +1,17 @@
+# Virtual env
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django SQLite
+db.sqlite3
+
+# VS Code
+.vscode/
+
+# Migrations cache (اختياري)
+*/migrations/__pycache__/
